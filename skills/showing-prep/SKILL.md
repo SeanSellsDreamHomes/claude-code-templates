@@ -67,9 +67,11 @@ If Sean supplies the official `.otf` files, drop them in `assets/` and update `@
 - **Page background:** WHITE (`#FFFFFF`). Sean prints these on white paper, so generated
   pages must be white — no ivory/cream flood fills. Keep large color areas minimal; the dark
   charcoal accent bars are fine (they print as black). Use high-contrast text: charcoal
-  `#201C1A` for headings/primary, `#463F38` for secondary, `#6B6154` for muted labels, and a
-  deeper bronze `#8A7355` (not light taupe) for eyebrows/accents so small text stays legible.
-- **Colors:** charcoal `#201C1A` · white page `#FFFFFF` · bronze accent `#8A7355` · gold `#B8862F` (stars/rules) · card border `#D6CCBA`
+  `#201C1A` for headings/primary, `#463F38` for secondary, `#524A40` for muted labels, and a
+  deeper bronze `#6F5A36` (not light taupe) for eyebrows/accents so small text stays legible.
+  These muted/bronze/disclaimer values were darkened after a physical print test — light taupe
+  (e.g. `#a89f91`, `#8A7355`) washes out on Sean's printer, so keep small text at these depths.
+- **Colors:** charcoal `#201C1A` · white page `#FFFFFF` · bronze accent `#6F5A36` · gold `#9C7723` (stars/rules) · card border `#D6CCBA`
 - **Type:** display serif = **Cormorant** (`assets/Cormorant-*.ttf`, stands in for Canela/Ogg) ·
   script accent = **Pinyon Script** (`assets/PinyonScript-Regular.ttf`) ·
   body = **Inter** (`assets/Inter-*.ttf`, stands in for Founders Grotesk)

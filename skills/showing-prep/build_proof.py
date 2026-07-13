@@ -44,7 +44,7 @@ body {{ font-family:'Grote'; color:#231F20; background:#FFFFFF; }}
 .page {{ width:8.5in; height:11in; padding:0.55in 0.8in 0.45in; }}
 .logo {{ height:66px; display:block; margin:0 auto 0.24in; }}
 .eyebrow {{ text-align:center; font-weight:600; letter-spacing:0.3em; font-size:9px;
-  text-transform:uppercase; color:#8A7355; margin-bottom:8px; }}
+  text-transform:uppercase; color:#6F5A36; margin-bottom:8px; }}
 h1 {{ text-align:center; font-family:'CG'; font-weight:500; font-size:43px; line-height:1; }}
 h1 .s {{ font-family:'Script'; font-weight:400; font-size:51px; }}
 .subhead {{ text-align:center; font-size:10.5px; color:#463F38; max-width:4.9in;
@@ -63,7 +63,7 @@ h1 .s {{ font-family:'Script'; font-weight:400; font-size:51px; }}
 .attr .name {{ display:block; font-weight:600; font-size:10px; letter-spacing:0.14em;
   text-transform:uppercase; color:#231F20; }}
 .attr .meta {{ display:block; font-size:9px; letter-spacing:0.1em; text-transform:uppercase;
-  color:#8A7355; margin-top:4px; }}
+  color:#6F5A36; margin-top:4px; }}
 
 .stats {{ margin-top:22px; display:flex; justify-content:center; background:#231F20;
   color:#F6F2EA; padding:17px 0; }}
@@ -76,7 +76,7 @@ h1 .s {{ font-family:'Script'; font-weight:400; font-size:51px; }}
 .footer {{ margin-top:20px; text-align:center; }}
 .footer .name {{ font-family:'CG'; font-weight:600; font-size:16px; letter-spacing:1.5px; }}
 .footer .contact {{ font-size:9px; letter-spacing:0.07em; color:#5c564f; margin-top:5px; }}
-.disc {{ margin-top:12px; text-align:center; font-size:6.3px; color:#a89f91;
+.disc {{ margin-top:12px; text-align:center; font-size:6.3px; color:#5C544A;
   line-height:1.45; letter-spacing:0.02em; max-width:6in; margin-left:auto; margin-right:auto; }}
 </style></head><body>
   <div class="page">
