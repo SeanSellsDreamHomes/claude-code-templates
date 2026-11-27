@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.1.0",
+  "generatedAt": "2026-11-27T16:42:01Z",
+  "sha256": "abe33c82f24d61a132ce424b008e0017fe0dc4d13e3390c445a69f32e17e2a7b",
+  "count": 2039,
+  "counts": {
+    "agents": 424,
+    "commands": 288,
+    "mcps": 155,
+    "settings": 88,
+    "hooks": 65,
+    "skills": 950,
+    "loops": 18,
+    "mods": 51
+  },
+  "catalog": "https://www.aitmpl.com/api/v1/catalog.json",
+  "docs": "https://www.aitmpl.com/developers/catalog-api"
+}

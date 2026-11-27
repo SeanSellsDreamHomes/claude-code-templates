@@ -1,985 +1,974 @@
-import os
+"""
+Generate claude-jobs.json by scraping free job sources for Claude Code positions.
+
+Sources (all free, no API keys required):
+1. HN Firebase API - "Who is Hiring" thread comments (last 3 months)
+2. RemoteOK API - JSON job feed
+3. Anthropic Careers - Greenhouse API (jobs mentioning Claude Code)
+4. Company job boards on Greenhouse, Ashby and Lever, listed in
+   scripts/jobs_ats_boards.json (public APIs, no keys)
+5. Optional: Firecrawl Search finds more boards with Claude Code postings
+   (only when FIRECRAWL_API_KEY is set; ~24 credits a run). The postings
+   themselves are still read from the free board APIs.
+
+A job is kept only if its text names Claude Code itself (see
+is_claude_related); a passing mention of "Claude" the model is not enough.
+
+Output: docs/claude-jobs.json
+"""
+
 import json
-import requests
-from datetime import datetime
-from dotenv import load_dotenv
-import time
+import os
 import re
+import time
+from datetime import datetime, timedelta, timezone
+from html import unescape
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from urllib.request import Request, urlopen
+from urllib.parse import unquote, urlparse
+from urllib.error import URLError
 
-# Load environment variables
-load_dotenv()
+# ---------------------------------------------------------------------------
+# Utilities
+# ---------------------------------------------------------------------------
 
-def scrape_with_rapidapi_jobs():
-    """
-    Use RapidAPI Jobs Search to find Claude-related positions
-    """
-    jobs = []
+def fetch_json(url, timeout=15):
+    """Fetch JSON from a URL."""
+    req = Request(url, headers={"User-Agent": "claude-code-templates/1.0"})
     try:
-        print("🔍 Searching with RapidAPI Jobs API for Claude positions...")
-        
-        rapidapi_key = os.getenv("RAPIDAPI_KEY")
-        if not rapidapi_key:
-            print("⚠️ Warning: No RapidAPI key found, skipping")
-            return jobs
-        
-        url = "https://jobs-search-realtime-data-api.p.rapidapi.com/jobs/search"
-        
-        # Search for Claude-specific terms
-        search_queries = [
-            "Claude Code",
-            "Anthropic Claude", 
-            "Claude AI developer",
-            "Claude assistant engineer"
-        ]
-        
-        headers = {
-            "x-rapidapi-key": rapidapi_key,
-            "x-rapidapi-host": "jobs-search-realtime-data-api.p.rapidapi.com"
-        }
-        
-        for query in search_queries:
-            querystring = {
-                "query": query,
-                "location": "Remote",
-                "num_results": "20"
-            }
-            
-            response = requests.get(url, headers=headers, params=querystring)
-            
-            if response.status_code == 200:
-                data = response.json()
-                job_results = data.get('jobs', [])
-                
-                for job_data in job_results:
-                    # Extract job information
-                    job = {
-                        'company': job_data.get('company_name', 'Unknown'),
-                        'company_icon': job_data.get('company_logo', get_company_icon(job_data.get('company_name', ''))),
-                        'location': job_data.get('location', 'Remote'),
-                        'description': truncate_description(job_data.get('description', job_data.get('title', ''))),
-                        'job_link': job_data.get('url', ''),
-                        'source': 'RapidAPI Jobs',
-                        'date_posted': job_data.get('date_posted', ''),
-                        'salary': extract_salary_from_text(job_data.get('description', ''))
-                    }
-                    
-                    # Validate it actually mentions Claude
-                    full_text = f"{job_data.get('title', '')} {job_data.get('description', '')}"
-                    if is_claude_code_related(full_text):
-                        jobs.append(job)
-            
-            time.sleep(1)  # Rate limiting
-        
-        print(f"✅ Found {len(jobs)} jobs from RapidAPI")
-        
+        with urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
     except Exception as e:
-        print(f"⚠️ Error with RapidAPI: {e}")
-    
-    return jobs
-
-def scrape_with_serper_jobs():
-    """
-    Use Google Serper API to find Claude positions
-    """
-    jobs = []
-    try:
-        print("🔍 Searching with Google Serper API for Claude positions...")
-        
-        serper_key = os.getenv("SERPER_API_KEY")
-        if not serper_key:
-            print("⚠️ Warning: No Serper API key found, skipping")
-            return jobs
-        
-        print(f"  🔑 Using Serper key: {serper_key[:8]}...{serper_key[-4:]}")
-        
-        import http.client
-        
-        search_queries = [
-            "Claude Code developer jobs",
-            "Anthropic Claude engineer hiring", 
-            "Claude AI programming job",
-            "Claude assistant developer position",
-            "Anthropic engineer jobs",
-            "Claude developer careers"
-        ]
-        
-        conn = http.client.HTTPSConnection("google.serper.dev")
-        
-        for query in search_queries:
-            print(f"  🔍 Searching: '{query}'")
-            
-            payload = json.dumps({
-                "q": f"{query} site:linkedin.com OR site:indeed.com OR site:glassdoor.com OR site:jobs.anthropic.com",
-                "type": "search",
-                "num": 20
-            })
-            
-            headers = {
-                'X-API-KEY': serper_key,
-                'Content-Type': 'application/json'
-            }
-            
-            conn.request("POST", "/search", payload, headers)
-            res = conn.getresponse()
-            data_raw = res.read()
-            
-            if res.status == 200:
-                try:
-                    data = json.loads(data_raw.decode("utf-8"))
-                    search_results = data.get('organic', [])
-                    print(f"    Found {len(search_results)} search results")
-                    
-                    for result in search_results:
-                        title = result.get('title', '')
-                        snippet = result.get('snippet', '')
-                        link = result.get('link', '')
-                        
-                        # Check if this looks like a job posting
-                        full_text = f"{title} {snippet}"
-                        if is_claude_code_related(full_text) and is_job_posting(full_text):
-                            
-                            # Extract better job information
-                            job_info = extract_job_info_from_serper(title, snippet, link)
-                            
-                            if job_info:  # Only add if we could extract meaningful info
-                                jobs.append(job_info)
-                            
-                except json.JSONDecodeError as e:
-                    print(f"    ❌ JSON decode error: {e}")
-            else:
-                print(f"    ❌ Error {res.status}: {data_raw.decode('utf-8')[:200]}...")
-            
-            time.sleep(1)  # Rate limiting
-        
-        conn.close()
-        print(f"✅ Found {len(jobs)} jobs from Google Serper")
-        
-    except Exception as e:
-        print(f"⚠️ Error with Google Serper API: {e}")
-    
-    return jobs
-
-def is_job_posting(text):
-    """Check if text looks like a job posting"""
-    job_indicators = [
-        'hiring', 'job', 'position', 'career', 'apply', 'join',
-        'engineer', 'developer', 'programmer', 'architect',
-        'we are looking', 'seeking', 'opportunity', 'role'
-    ]
-    text_lower = text.lower()
-    return any(indicator in text_lower for indicator in job_indicators)
-
-def extract_job_info_from_serper(title, snippet, link):
-    """Extract clean job information from Serper search result"""
-    
-    # Skip generic search results
-    if any(skip in title.lower() for skip in ['jobs, employment', 'jobs available', 'browse', 'discover']):
+        print(f"  [warn] fetch_json failed for {url[:80]}: {e}")
         return None
-    
-    # Extract company name
-    company = extract_company_name_improved(title, snippet, link)
-    
-    # Extract job title
-    job_title = extract_job_title(title, snippet)
-    
-    # Extract location
-    location = extract_location_improved(title, snippet)
-    
-    # Only return if we have meaningful data
-    if not job_title or len(job_title) < 5:
-        return None
-    
-    return {
-        'company': company,
-        'company_icon': get_company_icon(company),
-        'job_title': job_title,
-        'location': location,
-        'description': truncate_description(snippet),
-        'job_link': link,
-        'source': 'Google Serper',
-        'date_posted': '',
-        'salary': extract_salary_from_text(snippet)
-    }
 
-def extract_company_name_improved(title, snippet, link):
-    """Improved company name extraction"""
-    
-    # Priority: Check for Anthropic first (most common)
-    if 'anthropic' in (title + snippet + link).lower():
-        return 'Anthropic'
-    
-    # LinkedIn specific extraction
-    if 'linkedin.com/jobs/view/' in link:
-        # Extract from URL - LinkedIn URLs often contain company info
-        # Format: linkedin.com/jobs/view/job-title-at-company-name-jobid
-        url_parts = link.split('-at-')
-        if len(url_parts) > 1:
-            company_part = url_parts[1].split('-')[0]  # Get first part after -at-
-            if company_part and len(company_part) > 2:
-                return company_part.replace('-', ' ').title()
-        
-        # Extract from title patterns like "Job Title at Company Name"
-        at_match = re.search(r'\s+at\s+([^-\d]+)', title)
-        if at_match:
-            company = at_match.group(1).strip()
-            # Clean up common LinkedIn patterns
-            company = re.sub(r'\s*\d+$', '', company)  # Remove trailing numbers
-            company = re.sub(r'\s+\d+$', '', company)  # Remove numbers at end
-            if len(company) > 2 and company.lower() not in ['view', 'join', 'apply']:
-                return company
-    
-    # Extract from title patterns
-    hiring_patterns = [
-        r'([A-Z][a-zA-Z\s&.]+)\s+hiring\s+',
-        r'^([A-Z][a-zA-Z\s&.]+):\s+',
-        r'Join\s+([A-Z][a-zA-Z\s&.]+)',
-        r'([A-Z][a-zA-Z\s&.]+)\s+is\s+looking',
-        r'([A-Z][a-zA-Z\s&.]+)\s+seeks?',
-    ]
-    
-    for pattern in hiring_patterns:
-        match = re.search(pattern, title)
-        if match:
-            company = match.group(1).strip()
-            if len(company) > 2 and company not in ['View', 'Join', 'Apply', 'Software', 'Senior']:
-                return company
-    
-    # Extract from snippet
-    snippet_patterns = [
-        r'Jobs at ([A-Z][a-zA-Z\s&.]+)',
-        r'([A-Z][a-zA-Z\s&.]+) is hiring',
-        r'Work at ([A-Z][a-zA-Z\s&.]+)',
-        r'Join ([A-Z][a-zA-Z\s&.]+)',
-    ]
-    
-    for pattern in snippet_patterns:
-        match = re.search(pattern, snippet)
-        if match:
-            company = match.group(1).strip()
-            if len(company) > 2:
-                return company
-    
-    # Check if it's a well-known company based on domain or context
-    known_companies = {
-        'google': 'Google',
-        'microsoft': 'Microsoft', 
-        'meta': 'Meta',
-        'apple': 'Apple',
-        'amazon': 'Amazon',
-        'openai': 'OpenAI',
-        'github': 'GitHub',
-        'stripe': 'Stripe',
-        'shopify': 'Shopify'
-    }
-    
-    text_lower = (title + snippet + link).lower()
-    for keyword, company_name in known_companies.items():
-        if keyword in text_lower:
-            return company_name
-    
-    return 'Unknown Company'
 
-def extract_job_title(title, snippet):
-    """Extract job title from search result"""
-    
-    # LinkedIn format: "Job Title at Company"
-    at_match = re.search(r'^(.+?)\s+at\s+', title)
-    if at_match:
-        return at_match.group(1).strip()
-    
-    # Anthropic hiring format: "Anthropic hiring Job Title in Location"
-    hiring_match = re.search(r'hiring\s+(.+?)\s+in\s+', title)
-    if hiring_match:
-        return hiring_match.group(1).strip()
-    
-    # Company: Job Title format
-    colon_match = re.search(r':\s+(.+?)\s+-', title)
-    if colon_match:
-        return colon_match.group(1).strip()
-    
-    # Extract from title before dash
-    dash_match = re.search(r'^(.+?)\s+-\s+', title)
-    if dash_match:
-        job_title = dash_match.group(1).strip()
-        # Clean up common patterns
-        job_title = re.sub(r'^(View|Apply to|Join)\s+', '', job_title)
-        if len(job_title) > 5:
-            return job_title
-    
-    # Fallback: use full title if it looks like a job title
-    if any(keyword in title.lower() for keyword in ['engineer', 'developer', 'manager', 'analyst', 'scientist', 'architect']):
-        return title.strip()
-    
+# UTF-8 bytes that were decoded as cp1252/latin-1 ("â€™", "Â·"): a lead byte
+# followed by one or two continuation characters as cp1252 renders them.
+_CP1252_CONT = "\u0080-\u00bf\u0152\u0153\u0160\u0161\u0178\u017d\u017e\u0192\u02c6\u02dc\u2013\u2014\u2018-\u201e\u2020-\u2022\u2026\u2030\u2039\u203a\u20ac\u2122"
+_MOJIBAKE_RE = re.compile(f"[\u00c2-\u00ef][{_CP1252_CONT}]{{1,2}}")
+
+
+def _redecode(fragment):
+    for enc in ("cp1252", "latin-1"):
+        try:
+            return fragment.encode(enc).decode("utf-8")
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            continue
     return None
 
-def extract_location_improved(title, snippet):
-    """Improved location extraction"""
-    text = f"{title} {snippet}"
-    
-    # Remote indicators
-    if any(keyword in text.lower() for keyword in ['remote', 'anywhere', 'distributed', 'work from home']):
-        return 'Remote'
-    
-    # City, State patterns
-    city_state_patterns = [
-        r'in\s+([A-Z][a-z]+,\s*[A-Z]{2})',  # "in Seattle, WA"
-        r'([A-Z][a-z]+,\s*[A-Z]{2})\s+',    # "Seattle, WA "
-        r'([San Francisco|New York|Los Angeles|Chicago|Boston|Austin|Denver],\s*[A-Z]{2})',
-    ]
-    
-    for pattern in city_state_patterns:
-        match = re.search(pattern, text)
-        if match:
-            return match.group(1)
-    
-    # Major cities without state
-    major_cities = ['Seattle', 'Francisco', 'Chicago', 'Boston', 'Austin', 'Denver', 'Portland', 'Miami']
-    for city in major_cities:
-        if city in text:
-            return f"{city}"
-    
-    return 'On-site'
 
-def extract_salary_from_text(text):
-    """Extract salary information from job description text"""
+def fix_mojibake(text):
+    """Repair UTF-8 text that was decoded with a single-byte codec.
+
+    Each suspicious fragment is re-encoded and decoded as UTF-8; fragments
+    that do not round-trip (real accented text such as "Zürich") are kept.
+    """
+    def repl(m):
+        fixed = _redecode(m.group(0))
+        if fixed is None and len(m.group(0)) == 3:
+            # Two-byte sequence followed by an unrelated character
+            head = _redecode(m.group(0)[:2])
+            return head + m.group(0)[2] if head else m.group(0)
+        return fixed if fixed is not None else m.group(0)
+    text = _MOJIBAKE_RE.sub(repl, text)
+    return text.replace("\u00a0", " ")
+
+
+def strip_html(html_text):
+    """Remove HTML tags, decode entities, and fix mojibake."""
+    if not html_text:
+        return ""
+    text = re.sub(r"<[^>]+>", " ", html_text)
+    text = unescape(text)
+    text = fix_mojibake(text)
+    text = re.sub(r"\s+", " ", text).strip()
+    return text
+
+
+CLAUDE_CODE_RE = re.compile(r"\bclaude[\s-]?code\b|\bclaude agent sdk\b", re.IGNORECASE)
+
+
+def is_claude_related(text):
+    """True when the text names Claude Code (or the Claude Agent SDK).
+
+    "Claude" alone is not enough: it matched jobs that only use the Claude
+    model or a chat product (designers, support roles, "chat with ChatGPT,
+    Claude, and other AIs").
+    """
+    return bool(text) and bool(CLAUDE_CODE_RE.search(text))
+
+
+def truncate(text, length=200):
+    """Truncate text at word boundary."""
+    if not text or len(text) <= length:
+        return text or ""
+    return text[:length].rsplit(" ", 1)[0] + "..."
+
+
+def extract_salary(text):
+    """Extract salary string from text.
+
+    Only matches compensation-like amounts (≥$10k or with k/K suffix).
+    Skips funding/revenue figures like '$37M raised' or '$300M+ revenue'.
+    """
     if not text:
-        return 0
-    
-    # Look for common salary patterns
-    salary_patterns = [
-        r'\$(\d{1,3}(?:,\d{3})*(?:\.\d{2})?)\s*(?:k|thousand)',
-        r'\$(\d{1,3}(?:,\d{3})*)',
-        r'(\d{1,3})k',
+        return ""
+    # First, remove sentences about funding/revenue to avoid false positives
+    cleaned = re.sub(r"\$[\d,.]+\s*[MBmb](?:illion)?[^.]*(?:\.|$)", "", text)
+    cleaned = re.sub(r"(?:raised|revenue|funding|valuation|ARR)[^.]*\$[\d,.]+[^.]*(?:\.|$)", "", cleaned, flags=re.IGNORECASE)
+    patterns = [
+        r"\$[\d,]+[kK]\s*[-\u2013]\s*\$?[\d,]+[kK]",     # $120k-$150k, $120k-150k
+        r"\$[\d,]+[kK](?:\+|\s*\/\s*(?:yr|year))?",       # $150k+, $150k/yr
+        r"\$[\d,]{3,}\s*[-\u2013]\s*\$?[\d,]{3,}",        # $120,000-$150,000
+        r"\$[\d,]+[kK]?\s*\/\s*(?:yr|year)",               # $120,000/yr
+        r"[\d,]+[kK]\s*[-\u2013]\s*[\d,]+[kK]",           # 120k-150k
+        r"\u20ac[\d,]+[kK]?\s*[-\u2013]\s*\u20ac?[\d,]+[kK]?",  # EUR
     ]
-    
-    for pattern in salary_patterns:
-        matches = re.findall(pattern, text.lower())
-        if matches:
-            try:
-                salary = int(matches[0].replace(',', '').replace('.', ''))
-                if 'k' in text.lower() or 'thousand' in text.lower():
-                    salary *= 1000
-                return salary
-            except:
-                continue
-    
-    return 0
+    for pat in patterns:
+        m = re.search(pat, cleaned)
+        if m:
+            val = m.group(0)
+            # Validate: must represent a realistic salary
+            nums = re.findall(r"[\d,]+", val)
+            has_k = "k" in val.lower()
+            if nums:
+                first_num = int(nums[0].replace(",", ""))
+                # With 'k' suffix: must be >= 30 (i.e. $30k+)
+                if has_k and first_num < 30:
+                    continue
+                # Without 'k': must be >= 30,000 (raw dollar amounts)
+                # Values like $100-140 or $150-300 are ambiguous/truncated
+                if not has_k and first_num < 1000:
+                    continue
+            return val
+    return ""
 
-def extract_salary_from_google_job(job_data):
-    """Extract salary from Google Jobs specific structure"""
-    salary_info = job_data.get('detected_extensions', {})
-    
-    # Look for salary in extensions
-    if 'salary' in salary_info:
-        salary_text = salary_info['salary']
-        return extract_salary_from_text(salary_text)
-    
-    return 0
 
-def scrape_github_jobs():
+def extract_urls(text):
+    """Extract URLs from text."""
+    return re.findall(r"https?://[^\s<>\"']+", text or "")
+
+
+def company_icon(name):
+    """Best-effort favicon URL for a company."""
+    known = {
+        "anthropic": "https://www.anthropic.com/favicon.ico",
+        "google": "https://www.google.com/favicon.ico",
+        "microsoft": "https://www.microsoft.com/favicon.ico",
+        "meta": "https://www.facebook.com/favicon.ico",
+        "stripe": "https://stripe.com/favicon.ico",
+        "github": "https://github.com/favicon.ico",
+        "vercel": "https://vercel.com/favicon.ico",
+        "supabase": "https://supabase.com/favicon.ico",
+        "openai": "https://openai.com/favicon.ico",
+        "shopify": "https://shopify.com/favicon.ico",
+        "notion": "https://notion.so/favicon.ico",
+        "figma": "https://figma.com/favicon.ico",
+    }
+    lower = name.lower().strip()
+    for key, icon in known.items():
+        if key in lower:
+            return icon
+    return ""
+
+
+# ---------------------------------------------------------------------------
+# Normalization helpers
+# ---------------------------------------------------------------------------
+
+def split_locations(raw):
+    """Split a multi-office location string into a de-duplicated list.
+
+    Greenhouse joins offices with "; " and " | " and repeats cities, e.g.
+    "New York City, NY; San Francisco, CA | New York City, NY".
     """
-    Scrape GitHub Jobs for Claude Code positions
-    """
-    jobs = []
+    seen = []
+    for part in re.split(r"\s*[;|]\s*", raw or ""):
+        part = part.strip()
+        if part and part.lower() not in (p.lower() for p in seen):
+            seen.append(part)
+    return seen
+
+
+def join_locations(locations):
+    return " · ".join(locations)
+
+
+EMPLOYMENT_RE = re.compile(
+    r"^\s*(?:full[\s-]?time|part[\s-]?time|contract(?:or)?|freelance|permanent|"
+    r"intern(?:ship)?|visa(?: sponsorship)?|equity|salary)\b[^|]*$",
+    re.IGNORECASE,
+)
+
+# Header parts that are neither a place nor a role: pay, contact, work permits
+NOT_A_PLACE_RE = re.compile(
+    r"[$€£@]|\b(?:salary|bonus|equity|benefits?|citizen|green card|visa|sponsorship)\b|^\s*(?:FT|PT)\s*$",
+    re.IGNORECASE,
+)
+
+# Words that make a header part a job title rather than a location
+ROLE_RE = re.compile(
+    r"\b(?:engineer|engineers|engineering|developer|developers|lead|manager|architect|"
+    r"designer|scientist|analyst|head of|director|founder|cto|ceo|vp|senior|"
+    r"staff|principal|junior|product|technologist|researcher|sre|devops|"
+    r"programmer|consultant|specialist|roles?|positions?|hiring)\b",
+    re.IGNORECASE,
+)
+
+REMOTE_HEADER_RE = re.compile(r"\b(?:remote|anywhere|distributed|worldwide|wfh)\b", re.IGNORECASE)
+REMOTE_BODY_RE = re.compile(
+    r"\b(?:fully remote|100% remote|remote[\s-](?:first|friendly|ok|only)|"
+    r"work remotely|remote (?:role|position|team|work))\b",
+    re.IGNORECASE,
+)
+ONSITE_RE = re.compile(r"\b(?:on[\s-]?site|in[\s-]office|hybrid)\b", re.IGNORECASE)
+
+
+def normalize_key(text):
+    return re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).strip()
+
+
+def domain_company(url):
+    """'https://www.flowstate.inc/jobs' -> 'flowstate.inc' (fallback company name)."""
     try:
-        # GitHub Jobs API is deprecated, but we can search GitHub Issues/Discussions
-        # or use GitHub's search API for job repositories
-        print("🔍 Searching GitHub for Claude Code job postings...")
-        
-        # Search in common job posting repositories
-        job_repos = [
-            "remoteintech/remote-jobs",
-            "lukasz-madon/awesome-remote-job", 
-            "yanirs/established-remote"
-        ]
-        
-        headers = {
-            'Accept': 'application/vnd.github.v3+json',
-            'User-Agent': 'claude-code-templates-job-scraper'
-        }
-        
-        github_token = os.getenv("GITHUB_TOKEN")
-        if github_token:
-            headers['Authorization'] = f'token {github_token}'
-        
-        # Search ONLY for Claude-specific job postings
-        search_url = "https://api.github.com/search/issues"
-        search_params = {
-            'q': '("claude code" OR "anthropic claude" OR "claude ai" OR "claude") AND (hiring OR job OR position OR engineer OR developer) NOT pull NOT merge NOT bug NOT feature',
-            'sort': 'updated',
-            'order': 'desc',
-            'per_page': 50
-        }
-        
-        response = requests.get(search_url, headers=headers, params=search_params)
-        if response.status_code == 200:
-            results = response.json()
-            for item in results.get('items', []):
-                job = extract_job_from_github_issue(item)
+        host = urlparse(url).hostname or ""
+    except ValueError:
+        return ""
+    host = re.sub(r"^(?:www|jobs|careers|apply|boards)\.", "", host)
+    return host
+
+
+# ---------------------------------------------------------------------------
+# HN Comment Parser
+# ---------------------------------------------------------------------------
+
+def parse_hn_comment(comment_data):
+    """Parse a HN 'Who is Hiring' comment into a structured job dict.
+
+    HN hiring comments typically follow:
+      CompanyName | Role | Location | Remote | Salary | URL
+      Description paragraph(s)...
+    """
+    text = comment_data.get("text", "")
+    if not text:
+        return None
+
+    clean = strip_html(text)
+    if not is_claude_related(clean):
+        return None
+    # Job seekers sometimes post the "Who wants to be hired?" template here
+    if re.search(r"willing to relocate:|r[ée]sum[ée]\s*/\s*cv:", clean, re.IGNORECASE):
+        return None
+
+    comment_id = comment_data.get("id", "")
+    posted_ts = comment_data.get("time", 0)
+    posted_at = datetime.fromtimestamp(posted_ts, tz=timezone.utc).isoformat() if posted_ts else ""
+
+    paragraphs = re.split(r"<p>", text)
+    header = strip_html(paragraphs[0] if paragraphs else "")
+    parts = [p.strip() for p in header.split("|") if p.strip()]
+    urls = extract_urls(text)
+
+    # --- Company ---
+    company = parts[0] if parts else ""
+    company = re.sub(r"https?://\S+", "", company)
+    company = re.sub(r"\s*\(\s*\)", "", company).strip(" -–—:")
+    if company.count("(") > company.count(")"):
+        company += ")"
+    if len(company) > 60:
+        company = re.split(r"\s+[-–(]", company)[0].strip()
+    # A header that starts with "Location: ..." or a role has no company in
+    # front; fall back to the domain of the first link.
+    if (not company or re.match(r"^(?:location|remote|hiring|we're|we are)\b", company, re.IGNORECASE)) and urls:
+        company = domain_company(urls[0])
+    company = company or "Unknown"
+
+    # --- Role, location, remote from the header parts ---
+    position = ""
+    locations = []
+    remote_header = False
+    onsite_header = False
+    for part in parts[1:]:
+        lower = part.lower()
+        if re.match(r"^\$|^[€£]|https?://", part.strip()) or extract_salary(part) == part.strip():
+            continue
+        if REMOTE_HEADER_RE.search(part):
+            remote_header = True
+        if ONSITE_RE.search(part):
+            onsite_header = True
+        if EMPLOYMENT_RE.match(part):
+            continue
+        if ROLE_RE.search(part):
+            if not position and len(part) < 90:
+                position = part
+            continue
+        if NOT_A_PLACE_RE.search(part):
+            continue
+        # Bare "REMOTE" carries no place; anything else short is a location
+        if re.fullmatch(r"\s*(?:remote|onsite|on-site|hybrid)\s*", lower):
+            continue
+        if re.search(r"[A-Za-z]{2}", part) and len(part) < 60:
+            locations.append(re.sub(r"^location:\s*", "", part, flags=re.IGNORECASE))
+
+    remote = remote_header or (not onsite_header and bool(REMOTE_BODY_RE.search(clean)))
+    locations = split_locations(" | ".join(locations))
+    location = join_locations(locations) or ("Remote" if remote else "On-site")
+
+    # --- Salary, links, description ---
+    salary = extract_salary(header) or extract_salary(clean)
+    apply_url = urls[0] if urls else f"https://news.ycombinator.com/item?id={comment_id}"
+    description_html = " ".join(paragraphs[1:]) if len(paragraphs) > 1 else ""
+    description = truncate(strip_html(description_html), 300) or truncate(clean, 300)
+
+    return {
+        "id": f"hn-{comment_id}",
+        "company": company[:80],
+        "position": (position or extract_position(clean, company))[:120],
+        "location": location[:120],
+        "locations": locations,
+        "remote": remote,
+        "salary": salary,
+        "description": description,
+        "applyUrl": apply_url,
+        "source": "HackerNews",
+        "sourceUrl": f"https://news.ycombinator.com/item?id={comment_id}",
+        "postedAt": posted_at,
+        "tags": extract_tech_tags(clean),
+        "companyIcon": company_icon(company),
+    }
+
+
+def extract_position(text, company):
+    """Try to extract a job title from the text."""
+    patterns = [
+        r"(?:hiring|looking for|seeking)\s+(?:an?\s+)?([A-Z][A-Za-z\s/\-&]+(?:Engineer|Developer|Architect|Designer|Manager|Lead|Scientist|Analyst|Programmer))",
+        r"((?:Senior|Staff|Principal|Lead|Junior|Mid[- ]?Level|Head of)\s+[A-Za-z\s/\-&]+(?:Engineer|Developer|Architect|Designer|Manager|Scientist))",
+        r"((?:Full[- ]?Stack|Front[- ]?end|Back[- ]?end|DevOps|ML|AI|Platform|Infrastructure|Software|Product|Founding)\s+(?:Engineer|Developer|Architect|Manager))",
+    ]
+    for pat in patterns:
+        m = re.search(pat, text)
+        if m:
+            title = m.group(1).strip()
+            if title.lower() != company.lower() and len(title) < 80:
+                return title
+    return "Software Engineer"
+
+
+# (label, regex) pairs. Word boundaries keep "go" and "java" from matching
+# "go to market" or "JavaScript".
+TECH_PATTERNS = [
+    ("Claude Code", r"\bclaude[\s-]?code\b"),
+    ("React Native", r"\breact native\b"),
+    ("React", r"\breact(?:\.js|js)?\b(?! native)"),
+    ("Next.js", r"\bnext\.?js\b"),
+    ("TypeScript", r"\btypescript\b"),
+    ("JavaScript", r"\bjavascript\b"),
+    ("Python", r"\bpython\b"),
+    ("Rust", r"\brust\b"),
+    ("Go", r"\bgolang\b|(?:[,/(|]\s*|\bin\s)go\b|\bgo\s*(?=[,/)|])"),
+    ("Node.js", r"\bnode(?:\.js|js)\b"),
+    ("PostgreSQL", r"\bpostgres(?:ql)?\b"),
+    ("Supabase", r"\bsupabase\b"),
+    ("Firebase", r"\bfirebase\b"),
+    ("AWS", r"\baws\b"),
+    ("GCP", r"\bgcp\b"),
+    ("Azure", r"\bazure\b"),
+    ("Docker", r"\bdocker\b"),
+    ("Kubernetes", r"\bkubernetes\b|\bk8s\b"),
+    ("Cursor", r"\bcursor\b"),
+    ("Copilot", r"\bcopilot\b"),
+    ("Swift", r"\bswift\b"),
+    ("Kotlin", r"\bkotlin\b"),
+    ("Java", r"\bjava\b"),
+    ("Ruby", r"\bruby\b"),
+    ("Rails", r"\brails\b"),
+    ("Django", r"\bdjango\b"),
+    ("Flask", r"\bflask\b"),
+    ("Vue.js", r"\bvue(?:\.js)?\b"),
+    ("Angular", r"\bangular\b"),
+    ("Svelte", r"\bsvelte\b"),
+    ("Tailwind", r"\btailwind\b"),
+    ("GraphQL", r"\bgraphql\b"),
+    ("Redis", r"\bredis\b"),
+    ("MongoDB", r"\bmongo(?:db)?\b"),
+    ("MySQL", r"\bmysql\b"),
+    ("MCP", r"\bmcp\b|\bmodel context protocol\b"),
+]
+TECH_REGEXES = [(label, re.compile(rx, re.IGNORECASE)) for label, rx in TECH_PATTERNS]
+
+
+def extract_tech_tags(text):
+    """Extract technology tags from text; Claude Code first when present."""
+    found = [label for label, rx in TECH_REGEXES if rx.search(text or "")]
+    return found[:10]
+
+
+# ---------------------------------------------------------------------------
+# Source 1: HN Firebase API
+# ---------------------------------------------------------------------------
+
+def find_latest_hiring_threads():
+    """The last three 'Who is hiring?' threads posted by the whoishiring account."""
+    print("[1/5] Finding latest HN 'Who is Hiring' threads...")
+    data = fetch_json(
+        "https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=12"
+    )
+    if not data:
+        return []
+    threads = []
+    for hit in data.get("hits", []):
+        title = (hit.get("title") or "").lower()
+        if "who is hiring" in title:
+            threads.append({
+                "id": int(hit["objectID"]),
+                "title": hit.get("title", ""),
+                "date": hit.get("created_at", ""),
+            })
+    threads = threads[:3]
+    print(f"  Using {len(threads)} threads: " + ", ".join(t["title"] for t in threads))
+    return threads
+
+
+def fetch_hn_thread_jobs(thread_id):
+    """Fetch all top-level comments from a HN thread and filter for Claude Code jobs."""
+    print(f"  Fetching thread {thread_id}...")
+    thread_data = fetch_json(f"https://hacker-news.firebaseio.com/v0/item/{thread_id}.json")
+    if not thread_data:
+        return []
+
+    kid_ids = thread_data.get("kids", [])
+    print(f"  Thread has {len(kid_ids)} top-level comments, fetching...")
+
+    jobs = []
+
+    def fetch_comment(cid):
+        return fetch_json(f"https://hacker-news.firebaseio.com/v0/item/{cid}.json", timeout=10)
+
+    with ThreadPoolExecutor(max_workers=20) as executor:
+        futures = {executor.submit(fetch_comment, cid): cid for cid in kid_ids}
+        for future in as_completed(futures):
+            comment = future.result()
+            if comment and not comment.get("deleted") and not comment.get("dead"):
+                job = parse_hn_comment(comment)
                 if job:
                     jobs.append(job)
-        
-        print(f"✅ Found {len(jobs)} potential jobs from GitHub")
-        
-    except Exception as e:
-        print(f"⚠️ Error scraping GitHub jobs: {e}")
-    
+
+    print(f"  Found {len(jobs)} Claude Code jobs in thread {thread_id}")
     return jobs
 
-def scrape_ycombinator_jobs():
-    """
-    Scrape YCombinator Who's Hiring threads for Claude Code mentions
-    """
-    jobs = []
-    try:
-        print("🔍 Searching YC Who's Hiring for Claude Code positions...")
-        
-        # Search HackerNews API for recent "Who is hiring" threads
-        hn_search_url = "https://hn.algolia.com/api/v1/search"
-        search_params = {
-            'query': 'who is hiring',
-            'tags': 'story',
-            'hitsPerPage': 5,
-            'numericFilters': f'created_at_i>{int(time.time()) - 86400*60}'  # Last 60 days
-        }
-        
-        response = requests.get(hn_search_url, params=search_params)
-        if response.status_code == 200:
-            threads = response.json().get('hits', [])
-            
-            for thread in threads:
-                story_id = thread.get('objectID')
-                if story_id:
-                    # Get comments from this hiring thread
-                    comments_url = f"https://hn.algolia.com/api/v1/search"
-                    comment_params = {
-                        'query': 'claude code OR anthropic claude OR claude ai OR claude',
-                        'tags': f'comment,story_{story_id}',
-                        'hitsPerPage': 50
-                    }
-                    
-                    comment_response = requests.get(comments_url, params=comment_params)
-                    if comment_response.status_code == 200:
-                        comments = comment_response.json().get('hits', [])
-                        
-                        for comment in comments:
-                            job = extract_job_from_hn_comment(comment, thread.get('title', ''))
-                            if job:
-                                jobs.append(job)
-                    
-                    time.sleep(0.5)  # Rate limiting
-        
-        print(f"✅ Found {len(jobs)} jobs from YC Who's Hiring")
-        
-    except Exception as e:
-        print(f"⚠️ Error scraping YC jobs: {e}")
-    
-    return jobs
 
-def extract_job_from_hn_comment(comment, thread_title):
-    """
-    Extract job information from HackerNews comment
-    """
-    text = comment.get('comment_text', '') or ''
-    
-    if not is_claude_code_related(text):
-        return None
-    
-    # Extract basic info from comment
-    company = extract_company_from_hn_comment(text)
-    location = extract_location_from_hn_comment(text)
-    
-    return {
-        'company': company,
-        'company_icon': get_company_icon(company),
-        'location': location,
-        'description': truncate_description(text.replace('<p>', ' ').replace('</p>', ' ')),
-        'job_link': f"https://news.ycombinator.com/item?id={comment.get('objectID', '')}",
-        'source': 'YCombinator',
-        'date_posted': comment.get('created_at', ''),
-        'salary': 0
-    }
-
-def extract_company_from_hn_comment(text):
-    """Extract company name from HN comment"""
-    patterns = [
-        r'([A-Z][a-zA-Z]+)\s+is\s+hiring',
-        r'We\s+are\s+([A-Z][a-zA-Z]+)',
-        r'Join\s+([A-Z][a-zA-Z]+)',
-        r'([A-Z][a-zA-Z]+)\s+\-\s+',
-        r'Company:\s+([A-Z][a-zA-Z]+)',
-    ]
-    
-    for pattern in patterns:
-        match = re.search(pattern, text)
-        if match:
-            return match.group(1)
-    
-    return 'Startup'
-
-def extract_location_from_hn_comment(text):
-    """Extract location from HN comment"""
-    if any(keyword in text.lower() for keyword in ['remote', 'anywhere', 'distributed']):
-        return 'Remote'
-    
-    # Look for city patterns
-    location_patterns = [
-        r'Location:\s*([^.\n]+)',
-        r'Based in ([^,\n]+)',
-        r'([A-Z][a-z]+,\s*[A-Z]{2,3})',  # City, State/Country
-    ]
-    
-    for pattern in location_patterns:
-        match = re.search(pattern, text)
-        if match:
-            return match.group(1).strip()
-    
-    return 'On-site'
-
-def scrape_remote_ok():
-    """
-    Scrape Remote OK for Claude Code positions
-    """
-    jobs = []
-    try:
-        print("🔍 Searching Remote OK for Claude Code positions...")
-        
-        # Remote OK has an API but might be rate limited
-        url = "https://remoteok.io/api"
-        headers = {
-            'User-Agent': 'claude-code-templates-job-scraper'
-        }
-        
-        response = requests.get(url, headers=headers)
-        if response.status_code == 200:
-            data = response.json()
-            for job_data in data[1:]:  # First item is metadata
-                description = job_data.get('description', '')
-                tags = job_data.get('tags', [])
-                tags_str = ' '.join(tags) if isinstance(tags, list) else str(tags)
-                
-                if is_claude_code_related(description + ' ' + tags_str):
-                    job = {
-                        'company': job_data.get('company', 'Unknown'),
-                        'company_icon': job_data.get('company_logo', ''),
-                        'location': 'Remote' if job_data.get('location') == 'Worldwide' else job_data.get('location', 'Remote'),
-                        'description': truncate_description(job_data.get('description', '')),
-                        'job_link': f"https://remoteok.io/remote-jobs/{job_data.get('id', '')}",
-                        'source': 'RemoteOK',
-                        'date_posted': job_data.get('date', ''),
-                        'salary': job_data.get('salary_min', 0)
-                    }
-                    jobs.append(job)
-        
-        print(f"✅ Found {len(jobs)} jobs from Remote OK")
-        
-    except Exception as e:
-        print(f"⚠️ Error scraping Remote OK: {e}")
-    
-    return jobs
-
-def scrape_weworkremotely():
-    """
-    Scrape We Work Remotely for Claude Code positions
-    """
-    jobs = []
-    try:
-        print("🔍 Searching We Work Remotely for Claude Code positions...")
-        
-        # We Work Remotely RSS feed approach
-        import xml.etree.ElementTree as ET
-        
-        rss_url = "https://weworkremotely.com/categories/remote-programming-jobs.rss"
-        headers = {
-            'User-Agent': 'claude-code-templates-job-scraper'
-        }
-        
-        response = requests.get(rss_url, headers=headers)
-        if response.status_code == 200:
-            root = ET.fromstring(response.content)
-            
-            for item in root.findall('.//item'):
-                title = item.find('title').text if item.find('title') is not None else ''
-                description = item.find('description').text if item.find('description') is not None else ''
-                link = item.find('link').text if item.find('link') is not None else ''
-                pub_date = item.find('pubDate').text if item.find('pubDate') is not None else ''
-                
-                full_text = title + ' ' + description
-                
-                if is_claude_code_related(full_text):
-                    # Extract company from title (usually format: "Company: Job Title")
-                    company_match = re.match(r'^([^:]+):', title)
-                    company = company_match.group(1).strip() if company_match else 'Remote Company'
-                    
-                    job = {
-                        'company': company,
-                        'company_icon': get_company_icon(company),
-                        'location': 'Remote',  # WWR is all remote
-                        'description': truncate_description(title),
-                        'job_link': link,
-                        'source': 'WeWorkRemotely',
-                        'date_posted': pub_date,
-                        'salary': 0
-                    }
-                    jobs.append(job)
-        
-        print(f"✅ Found {len(jobs)} jobs from We Work Remotely")
-        
-    except Exception as e:
-        print(f"⚠️ Error scraping WWR: {e}")
-    
-    return jobs
-
-def scrape_indie_hackers():
-    """
-    Scrape Indie Hackers for Claude Code positions
-    """
-    jobs = []
-    try:
-        print("🔍 Searching Indie Hackers for Claude Code positions...")
-        
-        # Use general web search for Indie Hackers job posts mentioning Claude Code
-        search_terms = [
-            'site:indiehackers.com "claude code" hiring',
-            'site:indiehackers.com "anthropic claude" job',
-            'site:indiehackers.com "claude ai" developer'
-        ]
-        
-        # This would require a web search API like Google Custom Search
-        # For now, placeholder but structure is ready
-        
-        print(f"✅ Indie Hackers scraping structure ready")
-        
-    except Exception as e:
-        print(f"⚠️ Error scraping Indie Hackers: {e}")
-    
-    return jobs
-
-def extract_job_from_github_issue(item):
-    """
-    Extract job information from a GitHub issue/discussion
-    """
-    title = item.get('title', '') or ''
-    body = item.get('body', '') or ''
-    
-    # Check if it's actually a job posting mentioning Claude Code
-    if not is_claude_code_related(title + ' ' + body):
-        return None
-    
-    # Extract company name from repository or issue title
-    repo_name = item.get('repository_url', '').split('/')[-1] if item.get('repository_url') else 'Unknown'
-    
-    return {
-        'company': extract_company_name(title, body, repo_name),
-        'company_icon': get_company_icon(extract_company_name(title, body, repo_name)),
-        'location': extract_location(title, body),
-        'description': truncate_description(title),
-        'job_link': item.get('html_url', ''),
-        'source': 'GitHub',
-        'date_posted': item.get('updated_at', ''),
-        'salary': 0
-    }
-
-def is_claude_code_related(text):
-    """
-    Check if text specifically mentions Claude (very strict filtering)
-    """
-    if not text:
-        return False
-        
-    text_lower = str(text).lower()
-    
-    # ONLY Claude-specific keywords - must contain "claude"
-    claude_keywords = [
-        'claude code', 'claude-code', 'anthropic claude', 'claude ai', 
-        'claude coder', 'claude assistant', 'claude developer', 'claude engineer',
-        'work with claude', 'using claude', 'claude experience', 'claude integration'
-    ]
-    
-    # Must explicitly mention Claude in some form
-    has_claude_mention = any(keyword in text_lower for keyword in claude_keywords)
-    
-    # Additional check: just "claude" + job context
-    has_claude_word = 'claude' in text_lower
-    job_words = ['hiring', 'position', 'engineer', 'developer', 'role', 'job', 'career', 'experience', 'skills']
-    has_job_context = any(word in text_lower for word in job_words)
-    
-    # Return True only if Claude is mentioned AND it's in a job context
-    return has_claude_mention or (has_claude_word and has_job_context)
-
-def extract_company_name(title, body, fallback):
-    """
-    Extract company name from job posting
-    """
-    # Common patterns in job titles
-    patterns = [
-        r'(\w+)\s+is\s+hiring',
-        r'(\w+)\s+hiring',
-        r'join\s+(\w+)',
-        r'(\w+)\s+looking\s+for',
-        r'(\w+)\s+seeks?',
-    ]
-    
-    for pattern in patterns:
-        match = re.search(pattern, title + ' ' + body, re.IGNORECASE)
-        if match:
-            return match.group(1).title()
-    
-    return fallback.title()
-
-def extract_location(title, body):
-    """
-    Extract location from job posting
-    """
-    remote_keywords = ['remote', 'anywhere', 'distributed', 'work from home']
-    location_patterns = [
-        r'location[:\s]+([^,\n]+)',
-        r'based in ([^,\n]+)',
-        r'(\w+,\s*\w+)',  # City, State/Country
-    ]
-    
-    text = (title + ' ' + body).lower()
-    
-    # Check for remote first
-    if any(keyword in text for keyword in remote_keywords):
-        return 'Remote'
-    
-    # Look for specific locations
-    for pattern in location_patterns:
-        match = re.search(pattern, text, re.IGNORECASE)
-        if match:
-            return match.group(1).strip().title()
-    
-    return 'On-site'
-
-def get_company_icon(company_name):
-    """
-    Get company icon URL with comprehensive company icon dictionary
-    """
-    # Comprehensive company icons dictionary
-    company_icons = {
-        # AI/Tech Companies
-        'anthropic': 'https://www.anthropic.com/favicon.ico',
-        'openai': 'https://openai.com/favicon.ico',
-        'claude code': 'https://www.anthropic.com/favicon.ico',
-        
-        # Major Tech Companies
-        'google': 'https://www.google.com/favicon.ico',
-        'microsoft': 'https://www.microsoft.com/favicon.ico',
-        'meta': 'https://www.facebook.com/favicon.ico',
-        'apple': 'https://www.apple.com/favicon.ico',
-        'amazon': 'https://www.amazon.com/favicon.ico',
-        'netflix': 'https://www.netflix.com/favicon.ico',
-        'tesla': 'https://www.tesla.com/favicon.ico',
-        'nvidia': 'https://www.nvidia.com/favicon.ico',
-        
-        # Startups/Scale-ups
-        'stripe': 'https://stripe.com/favicon.ico',
-        'airbnb': 'https://airbnb.com/favicon.ico',
-        'uber': 'https://uber.com/favicon.ico',
-        'shopify': 'https://shopify.com/favicon.ico',
-        'twilio': 'https://twilio.com/favicon.ico',
-        'github': 'https://github.com/favicon.ico',
-        'gitlab': 'https://gitlab.com/favicon.ico',
-        'atlassian': 'https://atlassian.com/favicon.ico',
-        'slack': 'https://slack.com/favicon.ico',
-        'discord': 'https://discord.com/favicon.ico',
-        'notion': 'https://notion.so/favicon.ico',
-        'figma': 'https://figma.com/favicon.ico',
-        'vercel': 'https://vercel.com/favicon.ico',
-        'supabase': 'https://supabase.com/favicon.ico',
-        
-        # Consulting/Services
-        'accenture': 'https://accenture.com/favicon.ico',
-        'deloitte': 'https://deloitte.com/favicon.ico',
-        'mckinsey': 'https://mckinsey.com/favicon.ico',
-        
-        # Finance/Fintech
-        'goldman sachs': 'https://goldmansachs.com/favicon.ico',
-        'jpmorgan': 'https://jpmorgan.com/favicon.ico',
-        'coinbase': 'https://coinbase.com/favicon.ico',
-        'robinhood': 'https://robinhood.com/favicon.ico',
-        
-        # Generic/Fallback companies
-        'unknown company': 'https://www.aitmpl.com/static/img/logo.png',
-        'company': 'https://www.aitmpl.com/static/img/logo.png',
-    }
-    
-    company_lower = company_name.lower().strip()
-    
-    # Direct match first
-    if company_lower in company_icons:
-        return company_icons[company_lower]
-    
-    # Partial match for company names containing key terms
-    for key, icon in company_icons.items():
-        if key in company_lower or company_lower in key:
-            return icon
-    
-    # Default fallback to our custom icon
-    return 'https://www.aitmpl.com/static/img/logo.png'
-
-def truncate_description(description, max_length=100):
-    """
-    Truncate description to specified length
-    """
-    if not description:
-        return ''
-    
-    # Clean HTML tags and extra whitespace
-    clean_desc = re.sub(r'<[^>]+>', '', description)
-    clean_desc = re.sub(r'\s+', ' ', clean_desc).strip()
-    
-    if len(clean_desc) <= max_length:
-        return clean_desc
-    
-    # Truncate at word boundary
-    truncated = clean_desc[:max_length].rsplit(' ', 1)[0]
-    return truncated + '...'
-
-def generate_sample_jobs():
-    """
-    Generate sample jobs for demonstration purposes
-    """
-    sample_jobs = [
-        {
-            'company': 'Anthropic',
-            'company_icon': 'https://anthropic.com/favicon.ico',
-            'location': 'Remote',
-            'description': 'Senior AI Developer to enhance Claude Code capabilities and integrations...',
-            'job_link': 'https://anthropic.com/careers/claude-code-developer',
-            'source': 'Company Website',
-            'date_posted': '2025-09-10T10:00:00Z',
-            'salary': 150000
-        },
-        {
-            'company': 'OpenAI',
-            'company_icon': 'https://openai.com/favicon.ico', 
-            'location': 'San Francisco, CA',
-            'description': 'Looking for engineers experienced with Claude Code and AI development tools...',
-            'job_link': 'https://openai.com/careers/claude-integration-engineer',
-            'source': 'LinkedIn',
-            'date_posted': '2025-09-09T14:30:00Z',
-            'salary': 140000
-        },
-        {
-            'company': 'StartupTech',
-            'company_icon': 'https://logo.clearbit.com/startuptech.com',
-            'location': 'Remote',
-            'description': 'Full-stack developer with Claude Code experience for AI-powered development team...',
-            'job_link': 'https://jobs.startuptech.com/claude-developer-2025',
-            'source': 'AngelList',
-            'date_posted': '2025-09-08T09:15:00Z',
-            'salary': 90000
-        },
-        {
-            'company': 'TechCorp',
-            'company_icon': 'https://logo.clearbit.com/techcorp.com',
-            'location': 'New York, NY',
-            'description': 'Senior Software Engineer - AI Tools (Claude Code, GitHub Copilot, etc.)...',
-            'job_link': 'https://careers.techcorp.com/positions/senior-ai-tools-engineer',
-            'source': 'Indeed',
-            'date_posted': '2025-09-07T16:45:00Z',
-            'salary': 120000
-        }
-    ]
-    
-    return sample_jobs
-
-def generate_claude_jobs_json():
-    """
-    Main function to scrape and generate Claude Code jobs JSON
-    """
-    print("🚀 Starting Claude Code jobs scraping...")
-    
+def collect_hn_firebase():
+    """Collect jobs from HN Firebase API."""
     all_jobs = []
-    
-    # Skip sample jobs - looking for real results only
-    
-    # Use professional job APIs (more reliable than scraping)
-    api_scrapers = [
-        scrape_with_rapidapi_jobs,
-        scrape_with_serper_jobs,
-    ]
-    
-    # Fallback to traditional scraping if APIs are not available
-    scraping_sources = [
-        scrape_github_jobs,
-        scrape_ycombinator_jobs,
-        scrape_weworkremotely,
-    ]
-    
-    # Try API sources first
-    for scraper in api_scrapers:
-        try:
-            jobs = scraper()
-            all_jobs.extend(jobs)
-            time.sleep(1)
-        except Exception as e:
-            print(f"⚠️ Error with API scraper {scraper.__name__}: {e}")
-    
-    # If no jobs from APIs, try traditional scraping
-    if len(all_jobs) == 0:
-        print("📡 No results from APIs, trying traditional scraping...")
-        print("💡 Tip: Add valid API keys to .env for better results")
-        scrapers = scraping_sources
-    else:
-        print(f"🎯 Got {len(all_jobs)} jobs from APIs, skipping traditional scraping")
-        scrapers = []
-    
-    for scraper in scrapers:
-        try:
-            jobs = scraper()
-            all_jobs.extend(jobs)
-            time.sleep(1)  # Rate limiting
-        except Exception as e:
-            print(f"⚠️ Error with scraper {scraper.__name__}: {e}")
-    
-    # Remove duplicates based on job_link
-    seen_links = set()
-    unique_jobs = []
-    for job in all_jobs:
-        if job['job_link'] not in seen_links:
-            seen_links.add(job['job_link'])
-            unique_jobs.append(job)
-    
-    # Sort by date_posted (most recent first)
-    unique_jobs.sort(key=lambda x: x.get('date_posted', ''), reverse=True)
-    
-    # Structure the final data
-    jobs_data = {
-        'jobs': unique_jobs,
-        'generated_at': datetime.now().isoformat(),
-        'total_count': len(unique_jobs),
-        'sources': list(set([job['source'] for job in unique_jobs]))
-    }
-    
-    # Save to docs directory
-    output_path = 'docs/claude-jobs.json'
-    try:
-        with open(output_path, 'w', encoding='utf-8') as f:
-            json.dump(jobs_data, f, indent=2, ensure_ascii=False)
-        print(f"✅ Successfully generated {output_path}")
-        
-        # Log summary
-        print("\n--- Scraping Summary ---")
-        print(f"Total unique jobs found: {len(unique_jobs)}")
-        
-        sources_count = {}
-        for job in unique_jobs:
-            source = job['source']
-            sources_count[source] = sources_count.get(source, 0) + 1
-        
-        for source, count in sources_count.items():
-            print(f"  - {source}: {count} jobs")
-        
-        remote_jobs = len([job for job in unique_jobs if 'remote' in job['location'].lower()])
-        onsite_jobs = len(unique_jobs) - remote_jobs
-        print(f"  - Remote: {remote_jobs}, On-site: {onsite_jobs}")
-        print("-----------------------")
-        
-    except IOError as e:
-        print(f"❌ Error writing to {output_path}: {e}")
+    for thread in find_latest_hiring_threads():
+        jobs = fetch_hn_thread_jobs(thread["id"])
+        for job in jobs:
+            if not job.get("postedAt") and thread.get("date"):
+                job["postedAt"] = thread["date"]
+        all_jobs.extend(jobs)
+        time.sleep(0.5)
+    return all_jobs
 
-if __name__ == '__main__':
-    generate_claude_jobs_json()
+
+# ---------------------------------------------------------------------------
+# Source 2: RemoteOK API
+# ---------------------------------------------------------------------------
+
+def remoteok_salary(item):
+    """Format RemoteOK's numeric salary_min/salary_max ('' when absent)."""
+    try:
+        lo = int(item.get("salary_min") or 0)
+        hi = int(item.get("salary_max") or 0)
+    except (TypeError, ValueError):
+        return ""
+    if lo >= 10000 and hi >= lo:
+        return f"${lo // 1000}k–${hi // 1000}k" if hi > lo else f"${lo // 1000}k"
+    return ""
+
+
+def collect_remoteok():
+    """Collect jobs from RemoteOK API."""
+    print("[2/5] Searching RemoteOK API...")
+    data = fetch_json("https://remoteok.com/api")
+    if not data:
+        return []
+
+    jobs = []
+    for item in data[1:]:  # First element is metadata
+        desc = item.get("description", "")
+        tags_list = item.get("tags", [])
+        tags_str = " ".join(tags_list) if isinstance(tags_list, list) else str(tags_list)
+        full_text = f"{item.get('position', '')} {strip_html(desc)} {tags_str}"
+
+        if not is_claude_related(full_text):
+            continue
+
+        slug = item.get("slug", item.get("id", ""))
+        place = strip_html(item.get("location") or "")
+        locations = split_locations(place)
+        jobs.append({
+            "id": f"rok-{slug}",
+            "company": item.get("company", "Unknown"),
+            "position": item.get("position", "Software Engineer"),
+            "location": f"Remote ({join_locations(locations)})" if locations else "Remote",
+            "locations": locations,
+            "remote": True,
+            "salary": remoteok_salary(item) or extract_salary(strip_html(desc)),
+            "description": truncate(strip_html(desc), 300),
+            "applyUrl": item.get("apply_url", "") or f"https://remoteok.com/remote-jobs/{slug}",
+            "source": "RemoteOK",
+            "sourceUrl": f"https://remoteok.com/remote-jobs/{slug}",
+            "postedAt": item.get("date", ""),
+            "tags": extract_tech_tags(full_text),
+            "companyIcon": item.get("company_logo", "") or company_icon(item.get("company", "")),
+        })
+
+    print(f"  Found {len(jobs)} jobs from RemoteOK")
+    return jobs
+
+
+# ---------------------------------------------------------------------------
+# Source 3: Anthropic Careers (Greenhouse API)
+# ---------------------------------------------------------------------------
+
+# Technical and product titles. Sales and customer-success roles also mention
+# Claude Code (it is the product they sell), but they are not roles that
+# use it to build software.
+ANTHROPIC_TITLE_KEYWORDS = [
+    "claude", "engineer", "developer", "architect", "platform",
+    "infrastructure", "product", "design", "research", "ml ",
+    "machine learning", "ai ", "applied", "full stack", "fullstack",
+    "front end", "frontend", "back end", "backend", "devops", "sre",
+    "security", "data", "sdk", "api", "tools", "dx", "evangelist",
+    "communications", "technical", "software",
+]
+
+ROLE_INTRO_MARKERS = [
+    "The role", "The Role", "About the role", "About the Role",
+    "What you'll do", "What You'll Do", "The position", "The Position",
+    "We're looking", "We are looking", "This role", "In this role",
+    "As a ", "As an ", "Join ", "You will ", "You'll ",
+]
+
+
+def collect_anthropic_careers():
+    """Anthropic roles whose description names Claude Code.
+
+    One request: the board's list endpoint returns every job with its
+    content when called with content=true.
+    """
+    print("[3/5] Searching Anthropic Careers (Greenhouse API)...")
+    data = fetch_json(
+        "https://boards-api.greenhouse.io/v1/boards/anthropic/jobs?content=true", timeout=60
+    )
+    if not data or "jobs" not in data:
+        print("  [warn] Could not fetch Anthropic job listings")
+        return []
+
+    listings = data["jobs"]
+    print(f"  Total Anthropic listings: {len(listings)}")
+
+    jobs = []
+    for detail in listings:
+        content_html = unescape(detail.get("content", ""))  # Greenhouse double-escapes HTML
+        title = detail.get("title", "")
+        if not any(kw in title.lower() for kw in ANTHROPIC_TITLE_KEYWORDS):
+            continue
+        clean_desc = strip_html(content_html)
+        full_text = f"{title} {clean_desc}"
+        # Every Anthropic job mentions Claude; require Claude Code specifically
+        if not is_claude_related(full_text):
+            continue
+
+        loc = detail.get("location") or {}
+        locations = split_locations(loc.get("name", "") if isinstance(loc, dict) else "")
+
+        location_type = ""
+        for meta in detail.get("metadata") or []:
+            if (meta.get("name") or "").lower() in ("location type", "location_type"):
+                location_type = str(meta.get("value") or "").lower()
+        remote = "remote" in location_type or any("remote" in l.lower() for l in locations)
+
+        location = join_locations(locations) or ("Remote" if remote else "San Francisco, CA")
+
+        for marker in ROLE_INTRO_MARKERS:
+            idx = clean_desc.find(marker)
+            if 0 < idx < 800:
+                clean_desc = clean_desc[idx:]
+                break
+        clean_desc = re.sub(r"^About the [Rr]ole:?\s*", "", clean_desc)
+
+        tags = extract_tech_tags(full_text)
+        if "Claude Code" not in tags:
+            tags.insert(0, "Claude Code")
+        if "Anthropic" not in tags:
+            tags.append("Anthropic")
+
+        url = detail.get("absolute_url") or "https://www.anthropic.com/careers/jobs"
+        jobs.append({
+            "id": f"anth-{detail.get('id')}",
+            "company": "Anthropic",
+            "position": title[:120],
+            "location": location[:120],
+            "locations": locations,
+            "remote": remote,
+            "salary": extract_salary(full_text),
+            "description": truncate(clean_desc, 300),
+            "applyUrl": url,
+            "source": "Anthropic",
+            "sourceUrl": url,
+            # updated_at, not first_published: a role open since 2025 is
+            # still current, and first_published made it look abandoned.
+            "postedAt": detail.get("updated_at") or detail.get("first_published", ""),
+            "tags": tags,
+            "companyIcon": "https://www.anthropic.com/favicon.ico",
+        })
+
+    print(f"  Found {len(jobs)} Claude Code jobs at Anthropic")
+    return jobs
+
+
+# ---------------------------------------------------------------------------
+# Source 4: company job boards (Greenhouse, Ashby, Lever public APIs)
+# ---------------------------------------------------------------------------
+
+ATS_BOARDS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "jobs_ats_boards.json")
+ATS_LABELS = {"greenhouse": "Greenhouse", "ashby": "Ashby", "lever": "Lever"}
+
+
+def _greenhouse_postings(slug):
+    data = fetch_json(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true", timeout=60)
+    for job in (data or {}).get("jobs", []):
+        loc = job.get("location") or {}
+        name = loc.get("name", "") if isinstance(loc, dict) else ""
+        yield {
+            "id": job.get("id"),
+            "company": job.get("company_name", ""),
+            "title": job.get("title", ""),
+            "text": strip_html(unescape(job.get("content", ""))),
+            "location": name,
+            "remote": "remote" in name.lower(),
+            "url": job.get("absolute_url", ""),
+            "postedAt": job.get("updated_at") or job.get("first_published", ""),
+        }
+
+
+def _ashby_postings(slug):
+    data = fetch_json(f"https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=true", timeout=60)
+    for job in (data or {}).get("jobs", []):
+        if job.get("isListed") is False:
+            continue
+        places = [job.get("location") or ""]
+        places += [(s or {}).get("location", "") for s in job.get("secondaryLocations") or []]
+        comp = (job.get("compensation") or {}).get("compensationTierSummary") or ""
+        yield {
+            "id": job.get("id"),
+            "title": job.get("title", ""),
+            "text": job.get("descriptionPlain") or strip_html(job.get("descriptionHtml", "")),
+            "location": " | ".join(p for p in places if p),
+            # workplaceType is Remote / Hybrid / OnSite; isRemote is true for
+            # some on-site HQ roles, so it is not used
+            "remote": (job.get("workplaceType") or "").lower() == "remote",
+            "url": job.get("jobUrl", ""),
+            "postedAt": job.get("publishedAt", ""),
+            "salary": comp,
+        }
+
+
+def _lever_postings(slug):
+    data = fetch_json(f"https://api.lever.co/v0/postings/{slug}?mode=json", timeout=60)
+    for job in data if isinstance(data, list) else []:
+        lists = " ".join(f"{l.get('text', '')} {strip_html(l.get('content', ''))}" for l in job.get("lists") or [])
+        cats = job.get("categories") or {}
+        created = job.get("createdAt")
+        yield {
+            "id": job.get("id"),
+            "title": job.get("text", ""),
+            "text": f"{job.get('descriptionPlain', '')} {lists} {job.get('additionalPlain', '')}",
+            "location": " | ".join(cats.get("allLocations") or [cats.get("location") or ""]),
+            "remote": (job.get("workplaceType") or "").lower() == "remote",
+            "url": job.get("hostedUrl", ""),
+            "postedAt": datetime.fromtimestamp(created / 1000, tz=timezone.utc).isoformat() if created else "",
+        }
+
+
+ATS_FETCHERS = {"greenhouse": _greenhouse_postings, "ashby": _ashby_postings, "lever": _lever_postings}
+
+
+def scan_board(board):
+    """Claude Code postings on one company board."""
+    fetch = ATS_FETCHERS.get(board.get("ats"))
+    if not fetch:
+        print(f"  [warn] Unknown ATS {board.get('ats')!r} for {board.get('slug')}")
+        return []
+    found = []
+    for post in fetch(board["slug"]):
+        full_text = f"{post['title']} {post['text']}"
+        if not is_claude_related(full_text):
+            continue
+        locations = split_locations(post["location"])
+        remote = post["remote"] or any("remote" in l.lower() for l in locations)
+        tags = extract_tech_tags(full_text)
+        domain = board.get("domain", "")
+        found.append({
+            "id": f"{board['ats'][:2]}-{board['slug']}-{post['id']}",
+            "company": unquote(board.get("company") or post.get("company") or board["slug"]),
+            "position": post["title"][:120],
+            "location": join_locations(locations)[:120] or ("Remote" if remote else "On-site"),
+            "locations": locations,
+            "remote": remote,
+            "salary": post.get("salary") or extract_salary(full_text),
+            "description": truncate(post["text"], 300),
+            "applyUrl": post["url"],
+            "source": ATS_LABELS[board["ats"]],
+            "sourceUrl": post["url"],
+            "postedAt": post["postedAt"],
+            "tags": tags,
+            "companyIcon": f"https://{domain}/favicon.ico" if domain else company_icon(unquote(board.get("company") or "")),
+        })
+    return found
+
+
+
+def load_ats_boards():
+    """(boards, excluded) from jobs_ats_boards.json; excluded is a set of
+    (ats, slug) for recruiters and job aggregators that are not employers."""
+    try:
+        with open(ATS_BOARDS_PATH, encoding="utf-8") as f:
+            config = json.load(f)
+    except (OSError, ValueError) as e:
+        print(f"  [warn] Could not read {ATS_BOARDS_PATH}: {e}")
+        return [], set()
+    excluded = {tuple(x.lower().split("/", 1)) for x in config.get("exclude", []) if "/" in x}
+    return config.get("boards", []), excluded
+
+
+def collect_ats_boards(boards):
+    """Postings that name Claude Code on the company boards in jobs_ats_boards.json."""
+    print("[4/5] Searching company job boards (Greenhouse, Ashby, Lever)...")
+
+    jobs = []
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        for board, found in zip(boards, executor.map(scan_board, boards)):
+            if found:
+                print(f"  {board['company']}: {len(found)}")
+            jobs.extend(found)
+    print(f"  Found {len(jobs)} Claude Code jobs on {len(boards)} company boards")
+    return jobs
+
+
+# ---------------------------------------------------------------------------
+# Source 5 (optional): Firecrawl Search to discover more company boards
+# ---------------------------------------------------------------------------
+
+FIRECRAWL_SEARCH_URL = "https://api.firecrawl.dev/v2/search"
+# One query per ATS host. Search costs 2 credits per 10 results, so
+# 4 queries x 30 results = 24 credits a run (~720 a month on the daily cron).
+FIRECRAWL_QUERIES = [
+    ('"Claude Code" site:jobs.ashbyhq.com', 30),
+    ('"Claude Code" site:job-boards.greenhouse.io -anthropic', 30),
+    ('"Claude Code" site:boards.greenhouse.io -anthropic', 30),
+    ('"Claude Code" site:jobs.lever.co', 30),
+]
+BOARD_URL_RES = [
+    ("ashby", re.compile(r"^https?://jobs\.ashbyhq\.com/([^/?#]+)", re.IGNORECASE)),
+    # The embed form comes first: the general pattern would read its slug as "embed".
+    ("greenhouse", re.compile(r"^https?://boards\.greenhouse\.io/embed/job_board\?for=([^&#]+)", re.IGNORECASE)),
+    ("greenhouse", re.compile(r"^https?://(?:job-)?boards\.greenhouse\.io/([^/?#]+)", re.IGNORECASE)),
+    ("lever", re.compile(r"^https?://jobs\.lever\.co/([^/?#]+)", re.IGNORECASE)),
+]
+
+
+def firecrawl_search(api_key, query, limit):
+    """Web results of one Firecrawl search, or None when the call fails
+    (bad key, no credits left = HTTP 402, network)."""
+    req = Request(
+        FIRECRAWL_SEARCH_URL,
+        data=json.dumps({"query": query, "limit": limit, "tbs": "qdr:m"}).encode(),
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+    )
+    try:
+        with urlopen(req, timeout=60) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception as e:  # HTTPError carries the status (402 = out of credits)
+        print(f"  [warn] Firecrawl search failed ({getattr(e, 'code', e)}): {query}")
+        return None
+    return (data.get("data") or {}).get("web") or []
+
+
+def board_from_url(url):
+    for ats, rx in BOARD_URL_RES:
+        m = rx.match(url or "")
+        if m:
+            return ats, m.group(1)
+    return None
+
+
+def slug_title(slug):
+    # Board URLs carry percent-encoded slugs ("Superhuman%20Platform%20Inc").
+    return re.sub(r"[-_]+", " ", unquote(slug)).strip().title()
+
+
+DISCOVERED_BOARDS_PATH = "docs/claude-jobs-discovered-boards.json"
+DISCOVERED_TTL_DAYS = 60
+
+
+def load_discovered_boards():
+    try:
+        with open(DISCOVERED_BOARDS_PATH, encoding="utf-8") as f:
+            return json.load(f).get("boards", [])
+    except (OSError, ValueError):
+        return []
+
+
+def discover_with_firecrawl(skip):
+    """(ats, slug) pairs of boards Firecrawl Search finds, minus `skip`."""
+    api_key = os.environ.get("FIRECRAWL_API_KEY", "").strip()
+    if not api_key:
+        print("  Firecrawl discovery skipped (FIRECRAWL_API_KEY not set)")
+        return []
+    found = {}
+    for query, limit in FIRECRAWL_QUERIES:
+        results = firecrawl_search(api_key, query, limit)
+        if results is None:
+            break  # a 402 or bad key fails every later query too
+        for result in results:
+            board = board_from_url(result.get("url"))
+            if board and (board[0], board[1].lower()) not in skip:
+                found.setdefault((board[0], board[1].lower()), board)
+    print(f"  Firecrawl found {len(found)} boards not listed yet")
+    return list(found.values())
+
+
+def collect_discovered_boards(listed_boards, excluded):
+    """Scan boards found by Firecrawl Search, now or on earlier runs.
+
+    Discovered boards are kept in DISCOVERED_BOARDS_PATH (committed by the
+    daily workflow), so a run without FIRECRAWL_API_KEY or without credits
+    still scans them through the free board APIs. A board drops out after
+    DISCOVERED_TTL_DAYS without a Claude Code posting.
+    """
+    print("[5/5] Scanning boards discovered with Firecrawl Search...")
+    skip = {(b["ats"], b["slug"].lower()) for b in listed_boards} | excluded
+    skip.add(("greenhouse", "anthropic"))
+
+    saved = {(b["ats"], b["slug"].lower()): b for b in load_discovered_boards()
+             if (b["ats"], b["slug"].lower()) not in skip}
+    for b in saved.values():
+        if b.get("company"):
+            b["company"] = unquote(b["company"])
+    today = datetime.now(timezone.utc).date().isoformat()
+    for ats, slug in discover_with_firecrawl(skip | set(saved)):
+        saved[(ats, slug.lower())] = {
+            "ats": ats, "slug": slug,
+            "company": "" if ats == "greenhouse" else slug_title(slug),
+            "firstSeen": today, "lastHit": today,
+        }
+
+    boards = sorted(saved.values(), key=lambda b: (b["ats"], b["slug"].lower()))
+    jobs, kept = [], []
+    cutoff = (datetime.now(timezone.utc).date() - timedelta(days=DISCOVERED_TTL_DAYS)).isoformat()
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        for board, posts in zip(boards, executor.map(scan_board, boards)):
+            if posts:
+                board["lastHit"] = today
+                if not board.get("company"):
+                    board["company"] = posts[0]["company"]
+                jobs.extend(posts)
+            if board.get("lastHit", today) >= cutoff:
+                # A Greenhouse board takes its name from its first posting; one
+                # with none yet keeps a name derived from its slug.
+                board["company"] = board.get("company") or slug_title(board["slug"])
+                kept.append(board)
+
+    try:
+        with open(DISCOVERED_BOARDS_PATH, "w", encoding="utf-8") as f:
+            json.dump({"_comment": "Generated by scripts/generate_claude_jobs.py: job boards found with "
+                       "Firecrawl Search. Move a board to scripts/jobs_ats_boards.json to keep it for good, "
+                       "or add it to `exclude` there to drop it.", "boards": kept}, f, indent=2, ensure_ascii=False)
+    except OSError as e:
+        print(f"  [warn] Could not write {DISCOVERED_BOARDS_PATH}: {e}")
+
+    print(f"  Found {len(jobs)} Claude Code jobs on {len(boards)} discovered boards ({len(kept)} kept)")
+    return jobs
+
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+
+# Company boards can hold dozens of postings that share one boilerplate line
+# ("we use Claude Code"); keep the newest few so one employer can't fill the page.
+MAX_JOBS_PER_BOARD_COMPANY = 10
+BOARD_SOURCES = {"Greenhouse", "Ashby", "Lever"}
+
+
+def dedupe(jobs):
+    """Drop repeats: same id, or the same company + title outside Anthropic
+    (HN companies re-post every month; Anthropic opens one req per office
+    under the same title, and those are separate roles). Keeps the most
+    recent posting."""
+    jobs = sorted(jobs, key=lambda j: j.get("postedAt", ""), reverse=True)
+    seen_ids, seen_roles, unique = set(), set(), []
+    per_company = {}
+    for job in jobs:
+        role = (normalize_key(job["company"]), normalize_key(job["position"]))
+        if job["id"] in seen_ids or (job["source"] != "Anthropic" and role in seen_roles):
+            continue
+        if job["source"] in BOARD_SOURCES:
+            if per_company.get(role[0], 0) >= MAX_JOBS_PER_BOARD_COMPANY:
+                continue
+            per_company[role[0]] = per_company.get(role[0], 0) + 1
+        seen_ids.add(job["id"])
+        seen_roles.add(role)
+        unique.append(job)
+    return unique
+
+
+def generate():
+    print("=" * 60)
+    print("Claude Code Jobs Scraper (free sources only)")
+    print("=" * 60)
+
+    all_jobs = []
+    all_jobs.extend(collect_hn_firebase())
+    all_jobs.extend(collect_remoteok())
+    all_jobs.extend(collect_anthropic_careers())
+    boards, excluded = load_ats_boards()
+    all_jobs.extend(collect_ats_boards(boards))
+    all_jobs.extend(collect_discovered_boards(boards, excluded))
+
+    unique = dedupe(all_jobs)
+
+    sources = sorted(set(j["source"] for j in unique))
+    output = {
+        "lastUpdated": datetime.now(timezone.utc).isoformat(),
+        "totalJobs": len(unique),
+        "sources": sources,
+        "jobs": unique,
+    }
+
+    output_path = "docs/claude-jobs.json"
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(output, f, indent=2, ensure_ascii=False)
+
+    dashboard_path = "dashboard/public/claude-jobs.json"
+    if os.path.isdir("dashboard/public"):
+        with open(dashboard_path, "w", encoding="utf-8") as f:
+            json.dump(output, f, indent=2, ensure_ascii=False)
+        print(f"\nCopied to {dashboard_path}")
+
+    print("\n" + "=" * 60)
+    print(f"Total unique jobs: {len(unique)} (from {len(all_jobs)} before dedupe)")
+    for src in sources:
+        count = sum(1 for j in unique if j["source"] == src)
+        print(f"  {src}: {count}")
+    remote_count = sum(1 for j in unique if j.get("remote"))
+    print(f"  Remote: {remote_count} / On-site or hybrid: {len(unique) - remote_count}")
+    print(f"\nSaved to {output_path}")
+    print("=" * 60)
+
+
+if __name__ == "__main__":
+    generate()
