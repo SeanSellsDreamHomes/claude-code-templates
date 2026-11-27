@@ -56,6 +56,51 @@
       }
     },
     {
+      "name": "address-location-resolver",
+      "path": "ai-specialists/address-location-resolver.md",
+      "category": "ai-specialists",
+      "type": "agent",
+      "description": "Custom GPT and workflow specialist for converting ZIP codes or street addresses into city, neighborhood, district, county, state, and country details. Use PROACTIVELY when users need geocoding prompt design, API integration guidance, validation rules, or response formatting for location lookup assistants.",
+      "author": "",
+      "repo": "",
+      "version": "",
+      "license": "",
+      "keywords": [],
+      "downloads": 0,
+      "security": {
+        "validated": false,
+        "valid": null,
+        "score": null,
+        "errorCount": 0,
+        "warningCount": 0,
+        "lastValidated": null
+      },
+      "skillspector": {
+        "score": 9,
+        "severity": "LOW",
+        "recommendation": "SAFE",
+        "issueCount": 1,
+        "analysis": "complete",
+        "findings": [
+          {
+            "id": "EA5",
+            "category": "Excessive Agency",
+            "severity": "MEDIUM",
+            "title": "External Model or Provider Selection",
+            "file": "address-location-resolver.md",
+            "line": 5,
+            "count": 1
+          }
+        ],
+        "categories": {
+          "Excessive Agency": 1
+        },
+        "hash": "ddfe9c212dc81d7c",
+        "version": "2.12.0",
+        "scannedAt": "2026-11-27T19:11:20Z"
+      }
+    },
+    {
       "name": "ai-ethics-advisor",
       "path": "ai-specialists/ai-ethics-advisor.md",
       "category": "ai-specialists",
