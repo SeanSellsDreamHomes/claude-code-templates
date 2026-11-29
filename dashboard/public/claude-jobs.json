@@ -1,6 +1,6 @@
 {
-  "lastUpdated": "2026-11-28T11:37:42.537878+00:00",
-  "totalJobs": 1159,
+  "lastUpdated": "2026-11-29T11:47:13.673728+00:00",
+  "totalJobs": 1160,
   "sources": [
     "Anthropic",
     "Ashby",
@@ -24,7 +24,7 @@
       "applyUrl": "https://job-boards.greenhouse.io/deliveroo/jobs/8205846",
       "source": "Greenhouse",
       "sourceUrl": "https://job-boards.greenhouse.io/deliveroo/jobs/8205846",
-      "postedAt": "2026-11-28T06:12:18-05:00",
+      "postedAt": "2026-11-29T06:12:46-05:00",
       "tags": [
         "Claude Code",
         "Python",
@@ -37,25 +37,125 @@
       "companyIcon": ""
     },
     {
-      "id": "gr-gitlab-8963786002",
+      "id": "as-aleph-d6551957-1628-4a09-8910-8c1fe571c8e2",
+      "company": "Aleph",
+      "position": "RevOps Engineer",
+      "location": "Americas",
+      "locations": [
+        "Americas"
+      ],
+      "remote": true,
+      "salary": "$71K – $195K • Offers Equity • Multiple Ranges",
+      "description": "ABOUT ALEPH\n\nAleph is an AI-native platform for Financial Planning & Analysis (FP&A), an established software category with a multi-billion market but no clear winner. We’re trying to solve a problem many finance teams are super familiar with: data scattered across a million systems, endless...",
+      "applyUrl": "https://jobs.ashbyhq.com/aleph/d6551957-1628-4a09-8910-8c1fe571c8e2",
+      "source": "Ashby",
+      "sourceUrl": "https://jobs.ashbyhq.com/aleph/d6551957-1628-4a09-8910-8c1fe571c8e2",
+      "postedAt": "2026-11-29T01:36:16.143+00:00",
+      "tags": [
+        "Claude Code",
+        "Python",
+        "Cursor",
+        "MCP"
+      ],
+      "companyIcon": ""
+    },
+    {
+      "id": "gr-thenewyorktimes-4664224005",
+      "company": "The New York Times",
+      "position": "Staff Software Engineer, Application Delivery",
+      "location": "New York, NY",
+      "locations": [
+        "New York, NY"
+      ],
+      "remote": false,
+      "salary": "",
+      "description": "The mission of The New York Times is to seek the truth and help people understand the world. That means independent journalism is at the heart of all we do as a company. It’s why we have a world-renowned newsroom that sends journalists to report on the ground from nearly 160 countries. It’s why we...",
+      "applyUrl": "https://job-boards.greenhouse.io/thenewyorktimes/jobs/4664224005",
+      "source": "Greenhouse",
+      "sourceUrl": "https://job-boards.greenhouse.io/thenewyorktimes/jobs/4664224005",
+      "postedAt": "2026-11-28T17:49:35-05:00",
+      "tags": [
+        "Claude Code",
+        "TypeScript",
+        "Python",
+        "Go",
+        "Node.js",
+        "AWS",
+        "GCP",
+        "Kubernetes",
+        "Cursor",
+        "Copilot"
+      ],
+      "companyIcon": ""
+    },
+    {
+      "id": "gr-samsara-8052685",
+      "company": "Samsara",
+      "position": "Senior Software Engineer, Agentic Customer Platform (Poland, Remote, B2B)",
+      "location": "Remote - Poland",
+      "locations": [
+        "Remote - Poland"
+      ],
+      "remote": true,
+      "salary": "",
+      "description": "Who we are Samsara (NYSE: IOT) is the pioneer of the Connected Operations™ Cloud, which is a platform that enables organizations that depend on physical operations to harness Internet of Things (IoT) data to develop actionable insights and improve their operations. At Samsara, we are helping...",
+      "applyUrl": "https://www.samsara.com/company/careers/roles/8052685?gh_jid=8052685",
+      "source": "Greenhouse",
+      "sourceUrl": "https://www.samsara.com/company/careers/roles/8052685?gh_jid=8052685",
+      "postedAt": "2026-11-28T07:15:00-05:00",
+      "tags": [
+        "Claude Code",
+        "Cursor",
+        "GraphQL",
+        "MCP"
+      ],
+      "companyIcon": ""
+    },
+    {
+      "id": "rok-remote-senior-full-stack-engineer-react-node-backend-focused-real-estate-brazil-remote-truelogic-software-1138238",
+      "company": "Truelogic Software",
+      "position": "Senior Full-stack Engineer (React/Node) (Backend-Focused) - Real Estate  - Brazil/Remote",
+      "location": "Remote (Latin America)",
+      "locations": [
+        "Latin America"
+      ],
+      "remote": true,
+      "salary": "",
+      "description": "About Truelogic At Truelogic we are a leading provider of nearshore staff augmentation services headquartered in New York. For over two decades, we’ve been delivering top-tier technology solutions to companies of all sizes, from innovative startups to industry leaders, helping them achieve their...",
+      "applyUrl": "https://remoteOK.com/remote-jobs/remote-senior-full-stack-engineer-react-node-backend-focused-real-estate-brazil-remote-truelogic-software-1138238",
+      "source": "RemoteOK",
+      "sourceUrl": "https://remoteok.com/remote-jobs/remote-senior-full-stack-engineer-react-node-backend-focused-real-estate-brazil-remote-truelogic-software-1138238",
+      "postedAt": "2026-11-28T01:40:41+00:00",
+      "tags": [
+        "Claude Code",
+        "React",
+        "Next.js",
+        "TypeScript",
+        "Node.js",
+        "PostgreSQL"
+      ],
+      "companyIcon": ""
+    },
+    {
+      "id": "rok-remote-data-scientist-enterprise-analytics-gitlab-1138232",
       "company": "GitLab",
       "position": "Data Scientist, Enterprise Analytics",
-      "location": "Remote, United Kingdom",
+      "location": "Remote (UK Only)",
       "locations": [
-        "Remote, United Kingdom"
+        "UK Only"
       ],
       "remote": true,
       "salary": "",
       "description": "GitLab is the intelligent orchestration platform for DevSecOps. GitLab enables organizations to increase developer productivity, improve operational efficiency, reduce security and compliance risk, and accelerate digital transformation. More than 50 million registered users and more than 50% of the...",
-      "applyUrl": "https://job-boards.greenhouse.io/gitlab/jobs/8963786002",
-      "source": "Greenhouse",
-      "sourceUrl": "https://job-boards.greenhouse.io/gitlab/jobs/8963786002",
-      "postedAt": "2026-11-27T18:05:12-05:00",
+      "applyUrl": "https://remoteOK.com/remote-jobs/remote-data-scientist-enterprise-analytics-gitlab-1138232",
+      "source": "RemoteOK",
+      "sourceUrl": "https://remoteok.com/remote-jobs/remote-data-scientist-enterprise-analytics-gitlab-1138232",
+      "postedAt": "2026-11-27T23:40:34+00:00",
       "tags": [
         "Claude Code",
         "Python"
       ],
-      "companyIcon": "https://gitlab.com/favicon.ico"
+      "companyIcon": ""
     },
     {
       "id": "gr-binance-5025783101",
@@ -1675,19 +1775,19 @@
       "companyIcon": "https://mattermost.com/favicon.ico"
     },
     {
-      "id": "gr-mattermost-5405812008",
+      "id": "gr-mattermost-5405811008",
       "company": "Mattermost",
       "position": "Staff Full Stack Engineer",
-      "location": "Toronto, Ontario, Canada",
+      "location": "United States",
       "locations": [
-        "Toronto, Ontario, Canada"
+        "United States"
       ],
       "remote": false,
-      "salary": "$195,001 – $238,965",
+      "salary": "$172,724 – $227,135",
       "description": "Mattermost is the leading collaborative workflow platform for defense, intelligence, security, and critical infrastructure. Trusted by the U.S. Department of War and Fortune 500s, our platform runs on-premises and in private clouds, delivering secure messaging, file sharing, workflow automation,...",
-      "applyUrl": "https://job-boards.greenhouse.io/mattermost/jobs/5405812008",
+      "applyUrl": "https://job-boards.greenhouse.io/mattermost/jobs/5405811008",
       "source": "Greenhouse",
-      "sourceUrl": "https://job-boards.greenhouse.io/mattermost/jobs/5405812008",
+      "sourceUrl": "https://job-boards.greenhouse.io/mattermost/jobs/5405811008",
       "postedAt": "2026-11-25T13:32:18-05:00",
       "tags": [
         "Claude Code",
@@ -1822,19 +1922,19 @@
       "companyIcon": "https://stripe.com/favicon.ico"
     },
     {
-      "id": "gr-epicgames-6206043004",
+      "id": "gr-epicgames-6206041004",
       "company": "Epic Games",
       "position": "Lead Gameplay Programmer",
-      "location": "Porto Alegre,Rio Grande do Sul,Brazil",
+      "location": "BLANK,BLANK,Multiple Locations",
       "locations": [
-        "Porto Alegre,Rio Grande do Sul,Brazil"
+        "BLANK,BLANK,Multiple Locations"
       ],
       "remote": false,
       "salary": "",
       "description": "WHAT MAKES US EPIC? At the core of Epic’s success are talented, passionate people. Epic prides itself on creating a collaborative, welcoming, and creative environment. Whether it’s building award-winning games or crafting engine technology that enables others to make visually stunning interactive...",
-      "applyUrl": "https://epicgames.com/careers/jobs/6206043004?gh_jid=6206043004",
+      "applyUrl": "https://epicgames.com/careers/jobs/6206041004?gh_jid=6206041004",
       "source": "Greenhouse",
-      "sourceUrl": "https://epicgames.com/careers/jobs/6206043004?gh_jid=6206043004",
+      "sourceUrl": "https://epicgames.com/careers/jobs/6206041004?gh_jid=6206041004",
       "postedAt": "2026-11-25T10:55:54-05:00",
       "tags": [
         "Claude Code"
@@ -1842,19 +1942,19 @@
       "companyIcon": ""
     },
     {
-      "id": "gr-epicgames-6122975004",
+      "id": "gr-epicgames-6122977004",
       "company": "Epic Games",
       "position": "Principal Engineer, AI Platform",
-      "location": "Cary,North Carolina,United States",
+      "location": "BLANK,BLANK,Multiple Locations",
       "locations": [
-        "Cary,North Carolina,United States"
+        "BLANK,BLANK,Multiple Locations"
       ],
       "remote": false,
       "salary": "",
       "description": "WHAT MAKES US EPIC? At the core of Epic’s success are talented, passionate people. Epic prides itself on creating a collaborative, welcoming, and creative environment. Whether it’s building award-winning games or crafting engine technology that enables others to make visually stunning interactive...",
-      "applyUrl": "https://epicgames.com/careers/jobs/6122975004?gh_jid=6122975004",
+      "applyUrl": "https://epicgames.com/careers/jobs/6122977004?gh_jid=6122977004",
       "source": "Greenhouse",
-      "sourceUrl": "https://epicgames.com/careers/jobs/6122975004?gh_jid=6122975004",
+      "sourceUrl": "https://epicgames.com/careers/jobs/6122977004?gh_jid=6122977004",
       "postedAt": "2026-11-25T10:55:54-05:00",
       "tags": [
         "Claude Code",
@@ -1988,19 +2088,19 @@
       "companyIcon": ""
     },
     {
-      "id": "gr-mongodb-7778975",
+      "id": "gr-mongodb-8036348",
       "company": "MongoDB",
       "position": "Senior Administrator - Business Systems",
-      "location": "India",
+      "location": "Gurugram",
       "locations": [
-        "India"
+        "Gurugram"
       ],
       "remote": false,
       "salary": "",
-      "description": "We are looking to speak to candidates who are based in India for our hybrid working model. About MongoDB The database market is massive, and MongoDB is at the head of its disruption. The MongoDB community is transforming industries and empowering developers to build amazing applications that people...",
-      "applyUrl": "https://www.mongodb.com/careers/job/?gh_jid=7778975",
+      "description": "The IT SaaS Engineering Team plays a critical role in optimizing MongoDB sales processes, streamlining customer interactions, and maximizing the efficiency of our sales efforts. By leveraging Salesforce, the team ensures that business users have the tools, automation, security, and governance...",
+      "applyUrl": "https://www.mongodb.com/careers/job/?gh_jid=8036348",
       "source": "Greenhouse",
-      "sourceUrl": "https://www.mongodb.com/careers/job/?gh_jid=7778975",
+      "sourceUrl": "https://www.mongodb.com/careers/job/?gh_jid=8036348",
       "postedAt": "2026-11-25T09:33:36-05:00",
       "tags": [
         "Claude Code",
@@ -2909,19 +3009,19 @@
       "companyIcon": "https://www.anthropic.com/favicon.ico"
     },
     {
-      "id": "gr-fivetran-8003725003",
+      "id": "gr-fivetran-8003720003",
       "company": "Fivetran",
       "position": "Senior Software Engineer, Orchestration",
-      "location": "Oakland, California, United States",
+      "location": "Denver, Colorado, United States, AMER",
       "locations": [
-        "Oakland, California, United States"
+        "Denver, Colorado, United States, AMER"
       ],
       "remote": false,
       "salary": "",
       "description": "From Fivetran’s founding until now, our mission has remained the same: to make access to data as simple and reliable as electricity. With Fivetran, customer data arrives in their warehouses, canonical and ready to query, with no engineering or maintenance required. We’re proud that more...",
-      "applyUrl": "https://www.fivetran.com/careers/job?gh_jid=8003725003",
+      "applyUrl": "https://www.fivetran.com/careers/job?gh_jid=8003720003",
       "source": "Greenhouse",
-      "sourceUrl": "https://www.fivetran.com/careers/job?gh_jid=8003725003",
+      "sourceUrl": "https://www.fivetran.com/careers/job?gh_jid=8003720003",
       "postedAt": "2026-11-24T18:30:45-05:00",
       "tags": [
         "Claude Code",
@@ -8361,28 +8461,24 @@
       "companyIcon": ""
     },
     {
-      "id": "gr-celonis-8173249003",
+      "id": "gr-celonis-7928952003",
       "company": "Celonis",
       "position": "Lead Deployment Architect - AI",
-      "location": "Redwood City, US, California",
+      "location": "Munich, Germany",
       "locations": [
-        "Redwood City, US, California"
+        "Munich, Germany"
       ],
       "remote": false,
       "salary": "",
       "description": "Celonis is the trusted platform to industrialize Enterprise AI. At our core is the Celonis Context Model — which combines process data, business knowledge, and intelligence into a living digital twin of the enterprise that AI can actually understand, turning AI's operational blind spots into...",
-      "applyUrl": "https://job-boards.greenhouse.io/celonis/jobs/8173249003?gh_jid=8173249003",
+      "applyUrl": "https://job-boards.greenhouse.io/celonis/jobs/7928952003?gh_jid=7928952003",
       "source": "Greenhouse",
-      "sourceUrl": "https://job-boards.greenhouse.io/celonis/jobs/8173249003?gh_jid=8173249003",
+      "sourceUrl": "https://job-boards.greenhouse.io/celonis/jobs/7928952003?gh_jid=7928952003",
       "postedAt": "2026-11-18T13:05:52-05:00",
       "tags": [
         "Claude Code",
-        "TypeScript",
-        "JavaScript",
         "Python",
-        "Go",
-        "Cursor",
-        "Java"
+        "Cursor"
       ],
       "companyIcon": ""
     },
@@ -11048,35 +11144,6 @@
         "Claude Code",
         "Supabase",
         "MCP"
-      ],
-      "companyIcon": ""
-    },
-    {
-      "id": "gr-thenewyorktimes-4664224005",
-      "company": "The New York Times",
-      "position": "Staff Software Engineer, Application Delivery",
-      "location": "New York, NY",
-      "locations": [
-        "New York, NY"
-      ],
-      "remote": false,
-      "salary": "",
-      "description": "The mission of The New York Times is to seek the truth and help people understand the world. That means independent journalism is at the heart of all we do as a company. It’s why we have a world-renowned newsroom that sends journalists to report on the ground from nearly 160 countries. It’s why we...",
-      "applyUrl": "https://job-boards.greenhouse.io/thenewyorktimes/jobs/4664224005",
-      "source": "Greenhouse",
-      "sourceUrl": "https://job-boards.greenhouse.io/thenewyorktimes/jobs/4664224005",
-      "postedAt": "2026-11-13T14:16:24-05:00",
-      "tags": [
-        "Claude Code",
-        "TypeScript",
-        "Python",
-        "Go",
-        "Node.js",
-        "AWS",
-        "GCP",
-        "Kubernetes",
-        "Cursor",
-        "Copilot"
       ],
       "companyIcon": ""
     },
@@ -18094,19 +18161,19 @@
       "companyIcon": ""
     },
     {
-      "id": "gr-alphasense-8860806002",
+      "id": "gr-alphasense-8887127002",
       "company": "AlphaSense",
       "position": "Product Manager, New Content Initiatives and Analysis",
-      "location": "Remote - United States",
+      "location": "Remote - United Kingdom",
       "locations": [
-        "Remote - United States"
+        "Remote - United Kingdom"
       ],
       "remote": true,
       "salary": "",
       "description": "About AlphaSense: AlphaSense is the AI platform redefining market intelligence and workflow orchestration, trusted by thousands of leading organizations to drive faster, more confident decisions in business and finance. The platform combines domain-specific AI with a vast content universe of over...",
-      "applyUrl": "https://job-boards.greenhouse.io/alphasense/jobs/8860806002",
+      "applyUrl": "https://job-boards.greenhouse.io/alphasense/jobs/8887127002",
       "source": "Greenhouse",
-      "sourceUrl": "https://job-boards.greenhouse.io/alphasense/jobs/8860806002",
+      "sourceUrl": "https://job-boards.greenhouse.io/alphasense/jobs/8887127002",
       "postedAt": "2026-10-30T09:54:20-04:00",
       "tags": [
         "Claude Code"
@@ -23420,33 +23487,6 @@
       "companyIcon": ""
     },
     {
-      "id": "gr-riskified-8873995002",
-      "company": "Riskified",
-      "position": "Senior AI Platform Engineer",
-      "location": "Lisbon",
-      "locations": [
-        "Lisbon"
-      ],
-      "remote": false,
-      "salary": "€65000- €75000",
-      "description": "About Us Riskified empowers businesses to unleash ecommerce growth by taking risk off the table. Many of the world’s biggest brands and publicly traded companies selling online rely on Riskified for guaranteed protection against chargebacks, to fight fraud and policy abuse at scale, and to improve...",
-      "applyUrl": "https://www.riskified.com/careers/job-description/?gh_jid=8873995002",
-      "source": "Greenhouse",
-      "sourceUrl": "https://www.riskified.com/careers/job-description/?gh_jid=8873995002",
-      "postedAt": "2026-10-07T03:50:07-04:00",
-      "tags": [
-        "Claude Code",
-        "Python",
-        "AWS",
-        "GCP",
-        "Azure",
-        "Cursor",
-        "Copilot",
-        "MCP"
-      ],
-      "companyIcon": ""
-    },
-    {
       "id": "anth-5445410008",
       "company": "Anthropic",
       "position": "Applied AI Engineer, Public Sector ",
@@ -24382,19 +24422,19 @@
       "companyIcon": "https://decagon.ai/favicon.ico"
     },
     {
-      "id": "gr-powerdigitalmarketing-5219547007",
+      "id": "gr-powerdigitalmarketing-5219545007",
       "company": "Power Digital",
       "position": "Data Engineer, AI & Analytics",
-      "location": "Remote - Spain",
+      "location": "Remote - Brazil",
       "locations": [
-        "Remote - Spain"
+        "Remote - Brazil"
       ],
       "remote": true,
       "salary": "",
       "description": "Who We Are: Power Digital is an AI-Native Growth Firm built at the intersection of world-class talent and proprietary technology. We help leading and emerging brands grow by combining deep vertical expertise, strategic thinking, and enterprise intelligence to drive measurable business outcomes. For...",
-      "applyUrl": "https://job-boards.greenhouse.io/powerdigitalmarketing/jobs/5219547007",
+      "applyUrl": "https://job-boards.greenhouse.io/powerdigitalmarketing/jobs/5219545007",
       "source": "Greenhouse",
-      "sourceUrl": "https://job-boards.greenhouse.io/powerdigitalmarketing/jobs/5219547007",
+      "sourceUrl": "https://job-boards.greenhouse.io/powerdigitalmarketing/jobs/5219545007",
       "postedAt": "2026-09-29T18:01:10-04:00",
       "tags": [
         "Claude Code",
@@ -26587,33 +26627,6 @@
         "MySQL"
       ],
       "companyIcon": "https://notion.so/favicon.ico"
-    },
-    {
-      "id": "gr-riskified-8545289002",
-      "company": "Riskified",
-      "position": "Senior AI Engineer",
-      "location": "Lisbon",
-      "locations": [
-        "Lisbon"
-      ],
-      "remote": false,
-      "salary": "€65000- €75000",
-      "description": "About Us Riskified empowers businesses to unleash ecommerce growth by taking risk off the table. Many of the world’s biggest brands and publicly traded companies selling online rely on Riskified for guaranteed protection against chargebacks, to fight fraud and policy abuse at scale, and to improve...",
-      "applyUrl": "https://www.riskified.com/careers/job-description/?gh_jid=8545289002",
-      "source": "Greenhouse",
-      "sourceUrl": "https://www.riskified.com/careers/job-description/?gh_jid=8545289002",
-      "postedAt": "2026-08-13T08:37:04-04:00",
-      "tags": [
-        "Claude Code",
-        "Python",
-        "AWS",
-        "GCP",
-        "Azure",
-        "Cursor",
-        "Copilot",
-        "MCP"
-      ],
-      "companyIcon": ""
     },
     {
       "id": "as-docker-aa9dac2f-ad93-4aa8-ab07-851685725806",
