@@ -1,6 +1,6 @@
 {
-  "lastUpdated": "2026-12-05T11:45:40.561881+00:00",
-  "totalJobs": 1144,
+  "lastUpdated": "2026-12-06T11:42:08.897629+00:00",
+  "totalJobs": 1145,
   "sources": [
     "Anthropic",
     "Ashby",
@@ -10,6 +10,58 @@
     "RemoteOK"
   ],
   "jobs": [
+    {
+      "id": "gr-aircallioinc-4401266009",
+      "company": "Aircall.io, Inc.",
+      "position": "Lead Software Engineer, Outbound Capabilities",
+      "location": "Madrid Office",
+      "locations": [
+        "Madrid Office"
+      ],
+      "remote": false,
+      "salary": "",
+      "description": "Aircall is a unicorn AI-powered communications platform transforming how teams win with customers. For over a decade, we’ve believed voice builds the strongest business relationships. We bring voice, SMS, WhatsApp, and 250+ integrations together on one seamless workspace—so every customer...",
+      "applyUrl": "https://job-boards.greenhouse.io/aircallioinc/jobs/4401266009",
+      "source": "Greenhouse",
+      "sourceUrl": "https://job-boards.greenhouse.io/aircallioinc/jobs/4401266009",
+      "postedAt": "2026-12-05T10:20:43-05:00",
+      "tags": [
+        "Claude Code",
+        "React",
+        "TypeScript",
+        "Node.js",
+        "PostgreSQL",
+        "AWS",
+        "Cursor",
+        "Copilot",
+        "GraphQL"
+      ],
+      "companyIcon": ""
+    },
+    {
+      "id": "rok-remote-security-lead-remote-europe-everai-1138606",
+      "company": "EverAI",
+      "position": "Security Lead (Remote - Europe)",
+      "location": "Remote (Europe)",
+      "locations": [
+        "Europe"
+      ],
+      "remote": true,
+      "salary": "$90k–$150k",
+      "description": "Our Vision & Products ð EverAI — Building the Future of AI Companionship One of the Top Largest & Fastest-Growing AI Companies in the World 60 Million Users in 3 years — Help Us Reach 100M first, 500M next At EverAI , we’re shaping what it means to connect with AI. With 60 million users and...",
+      "applyUrl": "https://remoteOK.com/remote-jobs/remote-security-lead-remote-europe-everai-1138606",
+      "source": "RemoteOK",
+      "sourceUrl": "https://remoteok.com/remote-jobs/remote-security-lead-remote-europe-everai-1138606",
+      "postedAt": "2026-12-05T08:00:04+00:00",
+      "tags": [
+        "Claude Code",
+        "Python",
+        "GCP",
+        "Kubernetes",
+        "Rails"
+      ],
+      "companyIcon": ""
+    },
     {
       "id": "as-whiskeylibrary-9a7ecf96-273e-461a-afb0-69b0b1716c52",
       "company": "Whiskeylibrary",
@@ -298,19 +350,19 @@
       "companyIcon": ""
     },
     {
-      "id": "gr-powerdigitalmarketing-5219545007",
+      "id": "gr-powerdigitalmarketing-5219542007",
       "company": "Power Digital",
       "position": "Data Engineer, AI & Analytics",
-      "location": "Remote - Brazil",
+      "location": "Remote - Mexico",
       "locations": [
-        "Remote - Brazil"
+        "Remote - Mexico"
       ],
       "remote": true,
       "salary": "",
       "description": "Who We Are: Power Digital is an AI-Native Growth Firm built at the intersection of world-class talent and proprietary technology. We help leading and emerging brands grow by combining deep vertical expertise, strategic thinking, and enterprise intelligence to drive measurable business outcomes. For...",
-      "applyUrl": "https://job-boards.greenhouse.io/powerdigitalmarketing/jobs/5219545007",
+      "applyUrl": "https://job-boards.greenhouse.io/powerdigitalmarketing/jobs/5219542007",
       "source": "Greenhouse",
-      "sourceUrl": "https://job-boards.greenhouse.io/powerdigitalmarketing/jobs/5219545007",
+      "sourceUrl": "https://job-boards.greenhouse.io/powerdigitalmarketing/jobs/5219542007",
       "postedAt": "2026-12-04T21:06:19-05:00",
       "tags": [
         "Claude Code",
@@ -345,19 +397,19 @@
       "companyIcon": ""
     },
     {
-      "id": "gr-powerdigitalmarketing-5308556007",
+      "id": "gr-powerdigitalmarketing-5308564007",
       "company": "Power Digital",
       "position": "Senior Data Product Engineer",
-      "location": "Remote - Argentina",
+      "location": "Remote - Mexico",
       "locations": [
-        "Remote - Argentina"
+        "Remote - Mexico"
       ],
       "remote": true,
       "salary": "",
       "description": "Who We Are: Power Digital is an AI-Native Growth Firm built at the intersection of world-class talent and proprietary technology. We help leading and emerging brands grow by combining deep vertical expertise, strategic thinking, and enterprise intelligence to drive measurable business outcomes. For...",
-      "applyUrl": "https://job-boards.greenhouse.io/powerdigitalmarketing/jobs/5308556007",
+      "applyUrl": "https://job-boards.greenhouse.io/powerdigitalmarketing/jobs/5308564007",
       "source": "Greenhouse",
-      "sourceUrl": "https://job-boards.greenhouse.io/powerdigitalmarketing/jobs/5308556007",
+      "sourceUrl": "https://job-boards.greenhouse.io/powerdigitalmarketing/jobs/5308564007",
       "postedAt": "2026-12-04T21:06:19-05:00",
       "tags": [
         "Claude Code",
@@ -1518,19 +1570,19 @@
       "companyIcon": ""
     },
     {
-      "id": "gr-epicgames-6122975004",
+      "id": "gr-epicgames-6122977004",
       "company": "Epic Games",
       "position": "Principal Engineer, AI Platform",
-      "location": "Cary,North Carolina,United States",
+      "location": "BLANK,BLANK,Multiple Locations",
       "locations": [
-        "Cary,North Carolina,United States"
+        "BLANK,BLANK,Multiple Locations"
       ],
       "remote": false,
       "salary": "",
       "description": "WHAT MAKES US EPIC? At the core of Epic’s success are talented, passionate people. Epic prides itself on creating a collaborative, welcoming, and creative environment. Whether it’s building award-winning games or crafting engine technology that enables others to make visually stunning interactive...",
-      "applyUrl": "https://epicgames.com/careers/jobs/6122975004?gh_jid=6122975004",
+      "applyUrl": "https://epicgames.com/careers/jobs/6122977004?gh_jid=6122977004",
       "source": "Greenhouse",
-      "sourceUrl": "https://epicgames.com/careers/jobs/6122975004?gh_jid=6122975004",
+      "sourceUrl": "https://epicgames.com/careers/jobs/6122977004?gh_jid=6122977004",
       "postedAt": "2026-12-04T09:03:06-05:00",
       "tags": [
         "Claude Code",
@@ -1649,19 +1701,19 @@
       "companyIcon": ""
     },
     {
-      "id": "gr-opswat-4731624005",
+      "id": "gr-opswat-4751785005",
       "company": "OPSWAT",
       "position": "Senior AI Engineer, Marketing",
-      "location": "Ho Chi Minh City, Ho Chi Minh City, Vietnam",
+      "location": "Tampa, Florida, United States",
       "locations": [
-        "Ho Chi Minh City, Ho Chi Minh City, Vietnam"
+        "Tampa, Florida, United States"
       ],
       "remote": false,
       "salary": "",
       "description": "OPSWAT , a global leader in IT, OT , and ICS critical infrastructure cybersecurity, delivers an end-to-end platform that gives public and private sector organizations and enterprises the critical advantage needed to protect their complex networks, secure their devices, and ensure compliance. Over...",
-      "applyUrl": "https://www.opswat.com/jobs/4731624005?gh_jid=4731624005",
+      "applyUrl": "https://www.opswat.com/jobs/4751785005?gh_jid=4751785005",
       "source": "Greenhouse",
-      "sourceUrl": "https://www.opswat.com/jobs/4731624005?gh_jid=4731624005",
+      "sourceUrl": "https://www.opswat.com/jobs/4751785005?gh_jid=4751785005",
       "postedAt": "2026-12-04T05:48:44-05:00",
       "tags": [
         "Claude Code",
@@ -2237,19 +2289,20 @@
       "companyIcon": ""
     },
     {
-      "id": "gr-mongodb-7590735",
+      "id": "gr-mongodb-7392902",
       "company": "MongoDB",
       "position": "Senior Software Engineer, Forward Deployed AI Engineer",
-      "location": "Ireland",
+      "location": "Cork, Ireland · Dublin, Ireland",
       "locations": [
-        "Ireland"
+        "Cork, Ireland",
+        "Dublin, Ireland"
       ],
       "remote": false,
       "salary": "",
       "description": "MongoDB is looking for an outstanding person to join our newly created Forward Deployed Engineering team and take on a key role in our extended R&D organization. Forward Deployed Engineering is linking the work of teams engaged on application modernization roles with our Product and Engineering...",
-      "applyUrl": "https://www.mongodb.com/careers/job/?gh_jid=7590735",
+      "applyUrl": "https://www.mongodb.com/careers/job/?gh_jid=7392902",
       "source": "Greenhouse",
-      "sourceUrl": "https://www.mongodb.com/careers/job/?gh_jid=7590735",
+      "sourceUrl": "https://www.mongodb.com/careers/job/?gh_jid=7392902",
       "postedAt": "2026-12-03T16:49:09-05:00",
       "tags": [
         "Claude Code",
@@ -3021,19 +3074,19 @@
       "companyIcon": ""
     },
     {
-      "id": "gr-fivetran-7980977003",
+      "id": "gr-fivetran-8003720003",
       "company": "Fivetran",
       "position": "Senior Software Engineer, Orchestration",
-      "location": "Ontario, Canada",
+      "location": "Denver, Colorado, United States, AMER",
       "locations": [
-        "Ontario, Canada"
+        "Denver, Colorado, United States, AMER"
       ],
       "remote": false,
       "salary": "",
       "description": "From Fivetran’s founding until now, our mission has remained the same: to make access to data as simple and reliable as electricity. With Fivetran, customer data arrives in their warehouses, canonical and ready to query, with no engineering or maintenance required. We’re proud that more...",
-      "applyUrl": "https://www.fivetran.com/careers/job?gh_jid=7980977003",
+      "applyUrl": "https://www.fivetran.com/careers/job?gh_jid=8003720003",
       "source": "Greenhouse",
-      "sourceUrl": "https://www.fivetran.com/careers/job?gh_jid=7980977003",
+      "sourceUrl": "https://www.fivetran.com/careers/job?gh_jid=8003720003",
       "postedAt": "2026-12-02T23:45:45-05:00",
       "tags": [
         "Claude Code",
@@ -4448,19 +4501,19 @@
       "companyIcon": ""
     },
     {
-      "id": "gr-alphasense-8887127002",
+      "id": "gr-alphasense-8860806002",
       "company": "AlphaSense",
       "position": "Product Manager, New Content Initiatives and Analysis",
-      "location": "Remote - United Kingdom",
+      "location": "Remote - United States",
       "locations": [
-        "Remote - United Kingdom"
+        "Remote - United States"
       ],
       "remote": true,
       "salary": "",
       "description": "About AlphaSense: AlphaSense is the AI platform redefining market intelligence and workflow orchestration, trusted by thousands of leading organizations to drive faster, more confident decisions in business and finance. The platform combines domain-specific AI with a vast content universe of over...",
-      "applyUrl": "https://job-boards.greenhouse.io/alphasense/jobs/8887127002",
+      "applyUrl": "https://job-boards.greenhouse.io/alphasense/jobs/8860806002",
       "source": "Greenhouse",
-      "sourceUrl": "https://job-boards.greenhouse.io/alphasense/jobs/8887127002",
+      "sourceUrl": "https://job-boards.greenhouse.io/alphasense/jobs/8860806002",
       "postedAt": "2026-12-02T11:16:11-05:00",
       "tags": [
         "Claude Code"
@@ -4664,19 +4717,19 @@
       "companyIcon": ""
     },
     {
-      "id": "gr-samsara-8359997",
+      "id": "gr-samsara-8359994",
       "company": "Samsara",
       "position": "Lead Design Engineer",
-      "location": "Remote - Canada",
+      "location": "Remote - US",
       "locations": [
-        "Remote - Canada"
+        "Remote - US"
       ],
       "remote": true,
       "salary": "",
       "description": "Who we are Samsara (NYSE: IOT) is the pioneer of the Connected Operations™ Cloud, which is a platform that enables organizations that depend on physical operations to harness Internet of Things (IoT) data to develop actionable insights and improve their operations. At Samsara, we are helping...",
-      "applyUrl": "https://www.samsara.com/company/careers/roles/8359997?gh_jid=8359997",
+      "applyUrl": "https://www.samsara.com/company/careers/roles/8359994?gh_jid=8359994",
       "source": "Greenhouse",
-      "sourceUrl": "https://www.samsara.com/company/careers/roles/8359997?gh_jid=8359997",
+      "sourceUrl": "https://www.samsara.com/company/careers/roles/8359994?gh_jid=8359994",
       "postedAt": "2026-12-02T10:47:46-05:00",
       "tags": [
         "Claude Code",
@@ -4764,19 +4817,19 @@
       "companyIcon": ""
     },
     {
-      "id": "gr-samsara-7752678",
+      "id": "gr-samsara-8109358",
       "company": "Samsara",
       "position": "Staff Software Engineer, DevEx",
-      "location": "Remote - US",
+      "location": "Remote - Canada",
       "locations": [
-        "Remote - US"
+        "Remote - Canada"
       ],
       "remote": true,
       "salary": "",
       "description": "Who we are Samsara (NYSE: IOT) is the pioneer of the Connected Operations™ Cloud, which is a platform that enables organizations that depend on physical operations to harness Internet of Things (IoT) data to develop actionable insights and improve their operations. At Samsara, we are helping...",
-      "applyUrl": "https://www.samsara.com/company/careers/roles/7752678?gh_jid=7752678",
+      "applyUrl": "https://www.samsara.com/company/careers/roles/8109358?gh_jid=8109358",
       "source": "Greenhouse",
-      "sourceUrl": "https://www.samsara.com/company/careers/roles/7752678?gh_jid=7752678",
+      "sourceUrl": "https://www.samsara.com/company/careers/roles/8109358?gh_jid=8109358",
       "postedAt": "2026-12-02T10:47:46-05:00",
       "tags": [
         "Claude Code",
@@ -5524,19 +5577,19 @@
       "companyIcon": ""
     },
     {
-      "id": "gr-mozilla-8324482",
+      "id": "gr-mozilla-8324476",
       "company": "Mozilla",
       "position": "Contract Senior Data Analyst, Firefox",
-      "location": "Remote Germany",
+      "location": "Remote UK",
       "locations": [
-        "Remote Germany"
+        "Remote UK"
       ],
       "remote": true,
       "salary": "",
       "description": "The Gecko platform is the core engine of our product experience. To maintain competitiveness and user satisfaction, we must move beyond surface-level metrics to understand the deep correlations between engine performance and real-world user behavior. We currently face challenges with data quality,...",
-      "applyUrl": "https://job-boards.greenhouse.io/mozilla/jobs/8324482",
+      "applyUrl": "https://job-boards.greenhouse.io/mozilla/jobs/8324476",
       "source": "Greenhouse",
-      "sourceUrl": "https://job-boards.greenhouse.io/mozilla/jobs/8324482",
+      "sourceUrl": "https://job-boards.greenhouse.io/mozilla/jobs/8324476",
       "postedAt": "2026-12-01T15:08:40-05:00",
       "tags": [
         "Claude Code",
@@ -7672,19 +7725,19 @@
       "companyIcon": "https://gusto.com/favicon.ico"
     },
     {
-      "id": "gr-brex-8965883002",
+      "id": "gr-brex-8966308002",
       "company": "Brex",
       "position": "Staff Design Engineer, Design Infrastructure",
-      "location": "San Francisco, California, United States",
+      "location": "New York, New York, United States",
       "locations": [
-        "San Francisco, California, United States"
+        "New York, New York, United States"
       ],
       "remote": false,
       "salary": "$240,000 - $300,000",
       "description": "Why join us Brex is the intelligent finance platform that enables companies to spend smarter and move faster in more than 200 markets. By combining global corporate cards and banking with intuitive spend management, bill pay, and travel software, Brex enables founders and finance teams to...",
-      "applyUrl": "https://www.brex.com/careers/8965883002?gh_jid=8965883002",
+      "applyUrl": "https://www.brex.com/careers/8966308002?gh_jid=8966308002",
       "source": "Greenhouse",
-      "sourceUrl": "https://www.brex.com/careers/8965883002?gh_jid=8965883002",
+      "sourceUrl": "https://www.brex.com/careers/8966308002?gh_jid=8966308002",
       "postedAt": "2026-12-01T11:18:08-05:00",
       "tags": [
         "Claude Code",
@@ -7902,34 +7955,6 @@
       "companyIcon": ""
     },
     {
-      "id": "gr-aircallioinc-4401266009",
-      "company": "Aircall.io, Inc.",
-      "position": "Lead Software Engineer, Outbound Capabilities",
-      "location": "Madrid Office",
-      "locations": [
-        "Madrid Office"
-      ],
-      "remote": false,
-      "salary": "",
-      "description": "Aircall is a unicorn AI-powered communications platform transforming how teams win with customers. For over a decade, we’ve believed voice builds the strongest business relationships. We bring voice, SMS, WhatsApp, and 250+ integrations together on one seamless workspace—so every customer...",
-      "applyUrl": "https://job-boards.greenhouse.io/aircallioinc/jobs/4401266009",
-      "source": "Greenhouse",
-      "sourceUrl": "https://job-boards.greenhouse.io/aircallioinc/jobs/4401266009",
-      "postedAt": "2026-12-01T07:43:44-05:00",
-      "tags": [
-        "Claude Code",
-        "React",
-        "TypeScript",
-        "Node.js",
-        "PostgreSQL",
-        "AWS",
-        "Cursor",
-        "Copilot",
-        "GraphQL"
-      ],
-      "companyIcon": ""
-    },
-    {
       "id": "gr-gusto-7905578",
       "company": "Gusto",
       "position": "IT Internal Controls",
@@ -7952,19 +7977,19 @@
       "companyIcon": "https://gusto.com/favicon.ico"
     },
     {
-      "id": "gr-fivetran-7865559003",
+      "id": "gr-fivetran-7865591003",
       "company": "Fivetran",
       "position": "Senior Software Engineer, Metadata",
-      "location": "Denver, Colorado, United States, AMER",
+      "location": "Oakland, California, United States",
       "locations": [
-        "Denver, Colorado, United States, AMER"
+        "Oakland, California, United States"
       ],
       "remote": false,
       "salary": "",
       "description": "From Fivetran’s founding until now, our mission has remained the same: to make access to data as simple and reliable as electricity. With Fivetran, customer data arrives in their warehouses, canonical and ready to query, with no engineering or maintenance required. We’re proud that more...",
-      "applyUrl": "https://www.fivetran.com/careers/job?gh_jid=7865559003",
+      "applyUrl": "https://www.fivetran.com/careers/job?gh_jid=7865591003",
       "source": "Greenhouse",
-      "sourceUrl": "https://www.fivetran.com/careers/job?gh_jid=7865559003",
+      "sourceUrl": "https://www.fivetran.com/careers/job?gh_jid=7865591003",
       "postedAt": "2026-12-01T03:01:24-05:00",
       "tags": [
         "Claude Code",
@@ -8150,19 +8175,19 @@
       "companyIcon": "https://mixpanel.com/favicon.ico"
     },
     {
-      "id": "gr-mixpanel-8237751",
+      "id": "gr-mixpanel-8248501",
       "company": "Mixpanel",
       "position": "Senior Customer Engineer - LATAM (Spanish Speaking)",
-      "location": "Florida, US (Remote)",
+      "location": "Remote, US (Remote)",
       "locations": [
-        "Florida, US (Remote)"
+        "Remote, US (Remote)"
       ],
       "remote": true,
       "salary": "",
       "description": "About Mixpanel Mixpanel is the leading product intelligence and analytics platform, trusted by more than 29,000 companies to help understand how people use the products they build. By combining powerful analytics with AI that knows your business, Mixpanel helps teams see what’s working, diagnose...",
-      "applyUrl": "https://job-boards.greenhouse.io/mixpanel/jobs/8237751",
+      "applyUrl": "https://job-boards.greenhouse.io/mixpanel/jobs/8248501",
       "source": "Greenhouse",
-      "sourceUrl": "https://job-boards.greenhouse.io/mixpanel/jobs/8237751",
+      "sourceUrl": "https://job-boards.greenhouse.io/mixpanel/jobs/8248501",
       "postedAt": "2026-11-30T19:23:57-05:00",
       "tags": [
         "Claude Code",
@@ -8679,24 +8704,28 @@
       "companyIcon": ""
     },
     {
-      "id": "gr-celonis-7928952003",
+      "id": "gr-celonis-8173249003",
       "company": "Celonis",
       "position": "Lead Deployment Architect - AI",
-      "location": "Munich, Germany",
+      "location": "Redwood City, US, California",
       "locations": [
-        "Munich, Germany"
+        "Redwood City, US, California"
       ],
       "remote": false,
       "salary": "",
       "description": "Celonis is the trusted platform to industrialize Enterprise AI. At our core is the Celonis Context Model — which combines process data, business knowledge, and intelligence into a living digital twin of the enterprise that AI can actually understand, turning AI's operational blind spots into...",
-      "applyUrl": "https://job-boards.greenhouse.io/celonis/jobs/7928952003?gh_jid=7928952003",
+      "applyUrl": "https://job-boards.greenhouse.io/celonis/jobs/8173249003?gh_jid=8173249003",
       "source": "Greenhouse",
-      "sourceUrl": "https://job-boards.greenhouse.io/celonis/jobs/7928952003?gh_jid=7928952003",
+      "sourceUrl": "https://job-boards.greenhouse.io/celonis/jobs/8173249003?gh_jid=8173249003",
       "postedAt": "2026-11-30T06:47:27-05:00",
       "tags": [
         "Claude Code",
+        "TypeScript",
+        "JavaScript",
         "Python",
-        "Cursor"
+        "Go",
+        "Cursor",
+        "Java"
       ],
       "companyIcon": ""
     },
@@ -10132,19 +10161,19 @@
       "companyIcon": ""
     },
     {
-      "id": "gr-epicgames-6206043004",
+      "id": "gr-epicgames-6021022004",
       "company": "Epic Games",
       "position": "Lead Gameplay Programmer",
-      "location": "Porto Alegre,Rio Grande do Sul,Brazil",
+      "location": "Montreal,Quebec,Canada",
       "locations": [
-        "Porto Alegre,Rio Grande do Sul,Brazil"
+        "Montreal,Quebec,Canada"
       ],
       "remote": false,
       "salary": "",
       "description": "WHAT MAKES US EPIC? At the core of Epic’s success are talented, passionate people. Epic prides itself on creating a collaborative, welcoming, and creative environment. Whether it’s building award-winning games or crafting engine technology that enables others to make visually stunning interactive...",
-      "applyUrl": "https://epicgames.com/careers/jobs/6206043004?gh_jid=6206043004",
+      "applyUrl": "https://epicgames.com/careers/jobs/6021022004?gh_jid=6021022004",
       "source": "Greenhouse",
-      "sourceUrl": "https://epicgames.com/careers/jobs/6206043004?gh_jid=6206043004",
+      "sourceUrl": "https://epicgames.com/careers/jobs/6021022004?gh_jid=6021022004",
       "postedAt": "2026-11-25T10:55:54-05:00",
       "tags": [
         "Claude Code"
@@ -10152,19 +10181,19 @@
       "companyIcon": ""
     },
     {
-      "id": "gr-epicgames-6242337004",
+      "id": "gr-epicgames-6242339004",
       "company": "Epic Games",
       "position": "Senior AI Programmer",
-      "location": "Cary,North Carolina,United States",
+      "location": "BLANK,BLANK,Multiple Locations",
       "locations": [
-        "Cary,North Carolina,United States"
+        "BLANK,BLANK,Multiple Locations"
       ],
       "remote": false,
       "salary": "",
       "description": "WHAT MAKES US EPIC? At the core of Epic’s success are talented, passionate people. Epic prides itself on creating a collaborative, welcoming, and creative environment. Whether it’s building award-winning games or crafting engine technology that enables others to make visually stunning interactive...",
-      "applyUrl": "https://epicgames.com/careers/jobs/6242337004?gh_jid=6242337004",
+      "applyUrl": "https://epicgames.com/careers/jobs/6242339004?gh_jid=6242339004",
       "source": "Greenhouse",
-      "sourceUrl": "https://epicgames.com/careers/jobs/6242337004?gh_jid=6242337004",
+      "sourceUrl": "https://epicgames.com/careers/jobs/6242339004?gh_jid=6242339004",
       "postedAt": "2026-11-25T10:55:54-05:00",
       "tags": [
         "Claude Code"
