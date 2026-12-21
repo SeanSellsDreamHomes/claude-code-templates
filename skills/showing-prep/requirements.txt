@@ -1,0 +1,8 @@
+# Python dependencies for the showing-prep skill (build_proof.py + packet pipeline).
+# System libs for WeasyPrint (Pango/Cairo/GDK-Pixbuf) are present in the Claude
+# Code cloud base image; only these pip packages are needed.
+weasyprint            # HTML -> PDF rendering of branded pages
+pypdf                 # merge component PDFs into one packet
+PyMuPDF               # (fitz) rasterize MLS sheets / render previews
+Pillow                # hero-photo cleanup (contrast/sharpen)
+opencv-python-headless  # (cv2) denoise/bilateral filter for hero photos
